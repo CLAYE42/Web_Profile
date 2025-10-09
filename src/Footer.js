@@ -1,17 +1,68 @@
 // src/Footer.jsx
 import React from "react";
-import { FaLinkedin, FaGithub, FaEnvelope } from "react-icons/fa";
+import { FaLinkedin, FaGithub, FaEnvelope, FaDownload } from "react-icons/fa";
 
 function Footer() {
     return (
-        <footer style={{
-            marginTop: "40px",
-            padding: "20px",
-            textAlign: "center",
-            borderTop: "1px solid #ddd",
-            fontSize: "14px",
-            color: "#555",
-        }}>
+        <footer
+            style={{
+                marginTop: "40px",
+                padding: "20px",
+                textAlign: "center",
+                borderTop: "1px solid #ddd",
+                fontSize: "14px",
+                color: "#555",
+            }}
+        >
+            {/* CV Buttons */}
+            <div style={{ marginBottom: "20px" }}>
+                <a
+                    href="/ErlendClay_CV_Retail.pdf"
+                    download
+                    style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        margin: "0 10px",
+                        padding: "10px 18px",
+                        background: "#040F16",
+                        color: "white",
+                        borderRadius: "8px",
+                        textDecoration: "none",
+                        fontWeight: "bold",
+                        transition: "background 0.3s ease",
+                    }}
+                    onMouseOver={(e) => (e.currentTarget.style.background = "#1a1a1a")}
+                    onMouseOut={(e) => (e.currentTarget.style.background = "#040F16")}
+                >
+                    <FaDownload />
+                    CV
+                </a>
+                <a
+                    href="/CV_ErlendClay.pdf"
+                    download
+                    style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        margin: "0 10px",
+                        padding: "10px 18px",
+                        background: "#0077B5",
+                        color: "white",
+                        borderRadius: "8px",
+                        textDecoration: "none",
+                        fontWeight: "bold",
+                        transition: "background 0.3s ease",
+                    }}
+                    onMouseOver={(e) => (e.currentTarget.style.background = "#005f8a")}
+                    onMouseOut={(e) => (e.currentTarget.style.background = "#0077B5")}
+                >
+                    <FaDownload />
+                    Tech CV
+                </a>
+            </div>
+
+            {/* Social Links */}
             <div style={{ marginBottom: "10px" }}>
                 <a
                     href="https://www.linkedin.com/in/erlend-clay-1735a5310/"
@@ -36,6 +87,8 @@ function Footer() {
                     <FaEnvelope size={30} />
                 </a>
             </div>
+
+            {/* Copyright */}
             <div>© {new Date().getFullYear()} Erlend Clay — All rights reserved.</div>
         </footer>
     );

@@ -26,7 +26,7 @@ function App() {
       type: "experience",
       company: "Sanandaf UK",
       role: "Supervisor",
-      time: "July 2025 – Present",
+      time: "July 2025 – Sept 2025",
       description: "Rapidly promoted to Supervisor within two weeks of starting as a Cleaning Operative during the busy summer turnover of student halls, in recognition of reliability and adaptability. Responsible for overseeing cleaning operations across multiple sites, leading teams of 5–6 staff per shift, coordinating daily tasks, schedules, and resource allocation. Communicating with clients to resolve issues, provide training and guidance to staff, ensure compliance with company policies and health & safety regulations, and support the transport of equipment and resources between sites.",
       responsibilities: [
         "Supervised and coordinated teams of 5–6 staff per shift, delegating tasks and motivating staff to maintain high standards of cleanliness, efficiency, and safety",
@@ -150,7 +150,7 @@ function App() {
     },
     {
       type: "project",
-      title: "Award Winning Honours Dissertation – Kowledge Triplet Extraction",
+      title: "Award Winning Honours Dissertation – Knowledge Triplet Extraction",
       tech: "Python, OpenAI GPT Models, FAISS, JSON, Sentence Transformers, LlamaIndex, Langchain",
       description: 'Researched an automated knowledge triplet extraction pipeline for <a href="https://lexaii.com" target="_blank" rel="noopener noreferrer">Lexaii</a>\'s legal judgment system using Large Language Models (LLMs). Developed and implemented multi-step prompting, semantic retrieval, and contextual knowledge injection to improve triplet accuracy.<br/><br/>🏆 Awarded the Prize for the best dissertation evaluation for the Computing Science class of 2025.<br/><br/>📄 Full dissertation available to read on request via email down below.',
       time: "2024–2025",
