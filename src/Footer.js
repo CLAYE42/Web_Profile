@@ -17,7 +17,7 @@ function Footer() {
             {/* CV Buttons */}
             <div style={{ marginBottom: "20px" }}>
                 <a
-                    href="Web_Profile/public/ErlendClay_CV_Retail.pdf"
+                    href="https://claye42.github.io/Web_Profile/ErlendClay_CV_Retail.pdf"
                     download
                     style={{
                         display: "inline-flex",
@@ -37,8 +37,9 @@ function Footer() {
                 >
                     CV <FaDownload />
                 </a>
+
                 <a
-                    href="Web_Profile/public/CV_ErlendClay.pdf"
+                    href="https://claye42.github.io/Web_Profile/CV_ErlendClay.pdf"
                     download
                     style={{
                         display: "inline-flex",
@@ -56,7 +57,7 @@ function Footer() {
                     onMouseOver={(e) => (e.currentTarget.style.background = "#005f8a")}
                     onMouseOut={(e) => (e.currentTarget.style.background = "#0077B5")}
                 >
-                   Tech CV  <FaDownload />
+                    Tech CV <FaDownload />
                 </a>
             </div>
 
