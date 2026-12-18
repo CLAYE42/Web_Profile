@@ -5,7 +5,7 @@ import { deliverySkills, platforms } from "../data/content";
 
 export default function Platforms() {
   return (
-    <Tile className="t-platforms">
+    <Tile id="platforms" className="t-platforms">
       <p className="eyebrow">Familiar with</p>
       <h2>Legal tech platforms</h2>
       <Chips items={platforms} strong />
