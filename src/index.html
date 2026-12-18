@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1519" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Set the theme before first paint to avoid a light flash in dark mode.
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>Erlend Clay | Legal Technologist</title>
+    <meta
+      name="description"
+      content="Erlend Clay is a Legal Technologist at CMS with a Computing Science background, working on legal tech delivery, small coded dashboards and AI-enabled solutions."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Erlend Clay | Legal Technologist" />
+    <meta
+      property="og:description"
+      content="Legal technologist combining legal tech delivery with a computing science background."
+    />
+    <meta property="og:image" content="https://claye42.github.io/Web_Profile/profile_picture.jpeg" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to view this site.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
