@@ -5,7 +5,7 @@ test("renders the graph hero, the profile below and the nav", () => {
   render(<App />);
   expect(screen.getByRole("group", { name: /interactive knowledge graph/i })).toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 1, name: /Erlend Clay/i })).toBeInTheDocument();
-  ["Skills", "Education", "Contact"].forEach((name) => {
+  ["Skills", "Education", "Contact", "Legal Tech Platforms"].forEach((name) => {
     expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
   });
   const nav = screen.getByRole("navigation", { name: "Main" });
@@ -20,20 +20,33 @@ test("hubs expand to show their children and open a detail panel", () => {
   expect(document.querySelectorAll(".node").length).toBeGreaterThan(before);
   const panel = screen.getByRole("complementary");
   expect(within(panel).getByRole("heading", { level: 2, name: "Skills" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Coding skills, Group, collapsed/ })).toBeInTheDocument();
 });
 
-test("connections in the panel navigate to the connected node", () => {
+test("work opens in layers: organisations, then roles", () => {
+  render(<App />);
+  fireEvent.keyDown(screen.getByRole("button", { name: /^Work, Group, collapsed/ }), { key: "Enter" });
+  expect(screen.getByRole("button", { name: /^Sanandaf UK, Organisation/ })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Legal Tech Support Analyst/ })).toBeNull();
+  fireEvent.keyDown(screen.getByRole("button", { name: /^CMS, Organisation, collapsed/ }), { key: "Enter" });
+  expect(screen.getByRole("button", { name: /^Legal Tech Support Analyst, Role/ })).toBeInTheDocument();
+});
+
+test("connections are hidden until asked for, then navigate to the connected node", () => {
   render(<App />);
   fireEvent.keyDown(screen.getByRole("button", { name: /^Legal Technologist, Role/ }), { key: "Enter" });
   const panel = screen.getByRole("complementary");
+  expect(within(panel).queryByRole("button", { name: "CMS" })).toBeNull();
+  fireEvent.click(within(panel).getByRole("button", { name: /show connections/i }));
   fireEvent.click(within(panel).getByRole("button", { name: "CMS" }));
   expect(within(screen.getByRole("complementary")).getByRole("heading", { level: 2, name: "CMS" })).toBeInTheDocument();
 });
 
-test("list view shows the same content as an outline", () => {
+test("list view shows the same content as a nested outline", () => {
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: /List/ }));
   expect(screen.getByRole("button", { name: "HighQ" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Client portals" })).toBeInTheDocument();
 });
 
 test("earlier experience is collapsed until expanded", () => {

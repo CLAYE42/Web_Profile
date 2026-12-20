@@ -3,15 +3,27 @@ import Tile from "./Tile";
 import Chips from "./Chips";
 import { skills } from "../data/content";
 
+const KINDS = [
+  { kind: "coding", title: "Coding skills" },
+  { kind: "professional", title: "Professional skills" },
+];
+
 export default function Skills() {
   return (
     <Tile id="skills" className="t-skills">
-      <p className="eyebrow">Coding and professional</p>
+      <p className="eyebrow">What I work with</p>
       <h2>Skills</h2>
-      {skills.map((group) => (
-        <div key={group.group} className="skill-group">
-          <h3>{group.group}</h3>
-          <Chips items={group.items} strong={group.level === "strong"} />
+      {KINDS.map(({ kind, title }) => (
+        <div key={kind} className="skill-group">
+          <h3>{title}</h3>
+          {skills
+            .filter((group) => group.kind === kind)
+            .map((group) => (
+              <div key={group.group}>
+                {kind === "coding" && <p className="muted">{group.group}</p>}
+                <Chips items={group.items} strong={group.level === "strong"} />
+              </div>
+            ))}
         </div>
       ))}
     </Tile>

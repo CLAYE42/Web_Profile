@@ -2,8 +2,7 @@ import { graph } from "../data/graph";
 import { createSimulation } from "./simulation";
 
 function run(width, height, expandAll) {
-  const ids = new Set(["me"]);
-  graph.nodes.forEach((n) => { if (n.type === "group" || n.pinned || expandAll) ids.add(n.id); });
+  const ids = graph.visibleIds(new Set(expandAll ? graph.expandableIds : []));
   const nodes = graph.nodes.filter((n) => ids.has(n.id));
   const edges = graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target));
   nodes.forEach((n) => { delete n.x; delete n.y; });

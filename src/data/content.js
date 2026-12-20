@@ -77,19 +77,38 @@ export const earlierRoles = [
   },
 ];
 
+// Legal tech platforms. `url` is the vendor's own site. If a vendor site is down or has moved,
+// set `url` to null and the Legal Technology Hub page in `hubUrl` is used instead.
+// Please click through every link once: these were written from memory except the two hub pages.
 export const platforms = [
-  "HighQ",
-  "Harvey AI",
-  "Legatics",
-  "Lupl",
-  "Kira",
-  "Office & Dragons",
-  "Bundledocs",
-  "Jigsaw",
-  "Orbital Copilot",
-  "Contract Express",
+  { name: "HighQ", url: "https://legal.thomsonreuters.com/en/products/highq" },
+  { name: "Harvey AI", url: "https://www.harvey.ai" },
+  { name: "Legatics", url: "https://www.legatics.com" },
+  { name: "Lupl", url: "https://www.lupl.com" },
+  { name: "Kira", url: "https://www.litera.com/products/kira" },
+  {
+    name: "Office & Dragons",
+    url: null, // its own site is currently broken; now part of Litera
+    hubUrl: "https://www.legaltechnologyhub.com/vendors/office-and-dragons-by-litera/",
+  },
+  { name: "Bundledocs", url: "https://www.bundledocs.com" },
+  {
+    name: "Jigsaw",
+    url: "https://www.jigsaw.xyz",
+    hubUrl: "https://www.legaltechnologyhub.com/vendors/jigsaw/",
+  },
+  { name: "Orbital Copilot", url: "https://www.orbitalwitness.com" },
+  { name: "Contract Express", url: "https://legal.thomsonreuters.com/en/products/contract-express" },
 ];
 
+// The link to show for a platform: its own site, else the Legal Technology Hub page, else nothing.
+export function platformLink(platform) {
+  if (platform.url) return { label: "Website", url: platform.url };
+  if (platform.hubUrl) return { label: "Legal Technology Hub", url: platform.hubUrl };
+  return null;
+}
+
+// Which role each of these belongs to is defined in graph.js (DELIVERY).
 export const deliverySkills = [
   "Client portals",
   "AI agents",
@@ -100,19 +119,23 @@ export const deliverySkills = [
   "Requirements scoping",
 ];
 
-// level: "strong" renders as a filled chip, "normal" as an outlined chip
+// kind: "coding" or "professional".
+// level: "strong" renders as a filled chip, "normal" as an outlined chip.
 export const skills = [
   {
+    kind: "coding",
     group: "Experienced",
     level: "strong",
     items: ["Python", "Java", "JavaScript", "HTML", "CSS", "SQL", "C/C++", "React", "Git"],
   },
   {
+    kind: "coding",
     group: "Intermediate",
     level: "normal",
     items: ["OpenAI API", "Sentence Transformers", "LlamaIndex", "LangChain", "FAISS", "Node.js", "Django"],
   },
   {
+    kind: "professional",
     group: "Professional",
     level: "normal",
     items: ["Client communication", "Presenting", "Prioritisation", "Team leadership", "Attention to detail"],
@@ -120,9 +143,11 @@ export const skills = [
 ];
 
 // tier: "lead" = big tile, "featured" = tile, "other" = compact list
+// category: "university" or "personal"
 export const projects = [
   {
     tier: "lead",
+    category: "university",
     title: "Knowledge Triplet Extraction (Honours Dissertation)",
     award: "Prize for best dissertation evaluation, Computing Science class of 2025",
     time: "2024–2025",
@@ -133,6 +158,7 @@ export const projects = [
   },
   {
     tier: "featured",
+    category: "university",
     title: "RES Web App (3rd Year Group Project)",
     time: "2023",
     tech: ["React", "Node.js", "MongoDB", "Flask"],
@@ -142,6 +168,7 @@ export const projects = [
   },
   {
     tier: "featured",
+    category: "university",
     title: "Studdit",
     time: "2023",
     tech: ["Django", "Python", "SQL", "JavaScript", "HTML", "CSS"],
@@ -151,6 +178,7 @@ export const projects = [
   },
   {
     tier: "featured",
+    category: "university",
     title: "Interaction Technique Investigation",
     tech: ["HTML", "CSS", "JavaScript"],
     description:
@@ -159,6 +187,7 @@ export const projects = [
   },
   {
     tier: "other",
+    category: "personal",
     title: "Profile Website",
     tech: ["React", "CSS"],
     description: "This site: a React profile deployed on GitHub Pages.",
@@ -166,6 +195,25 @@ export const projects = [
   },
   {
     tier: "other",
+    category: "personal",
+    title: "Budgit",
+    tech: ["JavaScript"],
+    // TODO: expand this description (and the tech list) once you are happy with how Budgit works.
+    description: "A simple budgeting web app.",
+    links: [{ label: "GitHub", url: "https://github.com/CLAYE42/budgit" }],
+  },
+  {
+    tier: "other",
+    category: "personal",
+    title: "Pokédex Web App",
+    tech: ["HTML", "CSS", "JavaScript"],
+    description:
+      "A retro-styled Pokédex built with vanilla HTML, CSS and JavaScript and no frameworks, using live data from the PokéAPI. Features typeahead search, evolution chains, move learnsets and encounter locations.",
+    links: [{ label: "GitHub", url: "https://github.com/CLAYE42/pokemon-wiki" }],
+  },
+  {
+    tier: "other",
+    category: "university",
     title: "Django Web App",
     tech: ["Django", "HTML", "CSS", "JavaScript"],
     description: "A web application built with Django, showcasing backend development skills.",
@@ -173,6 +221,7 @@ export const projects = [
   },
   {
     tier: "other",
+    category: "university",
     title: "TCP File Transfer Tool",
     tech: ["Python"],
     description: "Secure file transfer system using TCP sockets.",
@@ -180,6 +229,7 @@ export const projects = [
   },
   {
     tier: "other",
+    category: "university",
     title: "Website Timeline Monitor",
     tech: ["C"],
     description: "Program to filter websites based on an input file and access dates.",
@@ -187,6 +237,7 @@ export const projects = [
   },
   {
     tier: "other",
+    category: "university",
     title: "Java Games",
     tech: ["Java"],
     description: "Basic games using OOP principles for learning and experimentation.",

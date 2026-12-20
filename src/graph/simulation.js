@@ -25,8 +25,10 @@ export function createSimulation() {
   let dragging = 0;
   let onTick = null;
 
+  // top-level hubs sit on a ring around "me"; everything deeper starts next to its parent
+  const isTopHub = (n) => n.type === "group" && n.parent === "me";
   const scale = () => Math.max(0.55, Math.min(1.15, Math.min(layout.width, layout.height) / 640));
-  const chargeOf = (n) => (n.type === "person" ? 2600 : n.type === "group" ? 1500 : 480);
+  const chargeOf = (n) => (n.type === "person" ? 2600 : isTopHub(n) ? 1500 : n.type === "group" ? 900 : 480);
 
   function updateTarget() {
     alphaTarget = dragging ? 0.3 : pointer && opts.pointer ? 0.03 : opts.ambient ? 0.01 : 0;
@@ -36,7 +38,7 @@ export function createSimulation() {
     if (node.type === "person") {
       node.x = layout.cx;
       node.y = layout.cy;
-    } else if (node.type === "group") {
+    } else if (isTopHub(node)) {
       const angle = (index / count) * Math.PI * 2 - Math.PI / 2;
       const radius = 0.3 * Math.min(layout.width - layout.left - layout.right, layout.height - layout.top - layout.bottom);
       node.x = layout.cx + Math.cos(angle) * radius;
@@ -57,7 +59,7 @@ export function createSimulation() {
     const prev = new Set(nodes.map((n) => n.id));
     nodes = nextNodes;
     byId = new Map(nodes.map((n) => [n.id, n]));
-    const hubs = nodes.filter((n) => n.type === "group");
+    const hubs = nodes.filter(isTopHub);
     nodes.forEach((n) => {
       n.charge = chargeOf(n);
       n.fx = null;
@@ -90,7 +92,7 @@ export function createSimulation() {
       const g = a.type === "person" ? 0.1 : 0.014;
       a.vx += (layout.cx - a.x) * g * alpha;
       a.vy += (layout.cy - a.y) * g * alpha;
-      const parent = a.type !== "group" ? byId.get(a.parent) : null;
+      const parent = isTopHub(a) ? null : byId.get(a.parent);
       if (parent) {
         a.vx += (parent.x - a.x) * 0.02 * alpha;
         a.vy += (parent.y - a.y) * 0.02 * alpha;

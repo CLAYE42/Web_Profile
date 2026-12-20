@@ -187,7 +187,7 @@ export default function GraphCanvas({
         </g>
         <g className="graph__nodes">
           {nodes.map((n) => {
-            const isHub = n.type === "group";
+            const expandable = n.expandable;
             const open = expanded.has(n.id);
             const dim = (focusSet && !focusSet.has(n.id)) || (matchIds && !matchIds.has(n.id) && n.id !== "me");
             const cls = ["node", selectedId === n.id && "is-selected", focusId === n.id && "is-focus", dim && "is-dim", matchIds && matchIds.has(n.id) && "is-match"].filter(Boolean).join(" ");
@@ -204,8 +204,8 @@ export default function GraphCanvas({
                 transform={`translate(${num(n.x).toFixed(1)} ${num(n.y).toFixed(1)})`}
                 tabIndex={0}
                 role="button"
-                aria-label={`${n.label}, ${TYPE_LABELS[n.type]}${isHub ? (open ? ", expanded" : ", collapsed") : ""}`}
-                aria-expanded={isHub ? open : undefined}
+                aria-label={`${n.label}, ${TYPE_LABELS[n.type]}${expandable ? (open ? ", expanded" : ", collapsed") : ""}`}
+                aria-expanded={expandable ? open : undefined}
                 onClick={activate}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(n.id); } }}
                 onPointerDown={(e) => onNodeDown(e, n)}
@@ -221,7 +221,7 @@ export default function GraphCanvas({
                   <circle className="node__halo" r={n.r + 9} />
                   <Shape type={n.type} r={n.r} />
                   {n.type === "person" && <text className="node__initials">EC</text>}
-                  {isHub && <text className="node__badge">{open ? "−" : `+${n.count}`}</text>}
+                  {expandable && <text className="node__badge">{open ? "−" : `+${n.count}`}</text>}
                   <text className={`node__label${n.type === "person" ? " node__label--me" : ""}`} y={n.r + 15}>{n.label}</text>
                 </g>
               </g>

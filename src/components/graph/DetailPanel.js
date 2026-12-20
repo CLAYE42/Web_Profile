@@ -1,18 +1,21 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FaChevronDown, FaTimes } from "react-icons/fa";
 import { graph, TYPE_LABELS } from "../../data/graph";
 
 const words = (predicate) => predicate.replace(/_/g, " ");
 
 // Docked card on desktop, bottom sheet on mobile (CSS decides). Non-modal, so the graph
-// stays visible and every connection is a button that walks the graph.
+// stays visible. Connections are shown as triplets (subject, predicate, object), hidden until
+// asked for, and the other node in each one is a button that walks the graph.
 export default function DetailPanel({ nodeId, onClose, onNavigate, onJump }) {
   const ref = useRef(null);
+  const [showConnections, setShowConnections] = useState(false);
   const node = graph.byId.get(nodeId);
   const connections = graph.neighbours(nodeId);
 
   useEffect(() => {
     if (ref.current) ref.current.focus({ preventScroll: true });
+    setShowConnections(false);
   }, [nodeId]);
 
   if (!node) return null;
@@ -49,26 +52,38 @@ export default function DetailPanel({ nodeId, onClose, onNavigate, onJump }) {
           See in full below <FaChevronDown aria-hidden="true" />
         </button>
       )}
-      <h3>Connections</h3>
-      <ul className="detail__conns">
-        {connections.map((c) => (
-          <li key={`${c.direction}-${c.predicate}-${c.node.id}`}>
-            {c.direction === "out" ? (
-              <>
-                <span className="detail__arrow" aria-hidden="true">→</span>
-                <span className="detail__pred">{words(c.predicate)}</span>
-                <button type="button" className="link-btn" onClick={() => onNavigate(c.node.id)}>{c.node.label}</button>
-              </>
-            ) : (
-              <>
-                <span className="detail__arrow" aria-hidden="true">←</span>
-                <button type="button" className="link-btn" onClick={() => onNavigate(c.node.id)}>{c.node.label}</button>
-                <span className="detail__pred">{words(c.predicate)}</span>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+      <h3>
+        <button
+          type="button"
+          className="link-btn"
+          aria-expanded={showConnections}
+          aria-controls="detail-connections"
+          onClick={() => setShowConnections((v) => !v)}
+        >
+          {showConnections ? "Hide" : "Show"} connections ({connections.length})
+        </button>
+      </h3>
+      {showConnections && (
+        <ul id="detail-connections" className="detail__conns">
+          {connections.map((c) => (
+            <li key={`${c.direction}-${c.predicate}-${c.node.id}`}>
+              {c.direction === "out" ? (
+                <>
+                  <span>{node.label}</span>
+                  <span className="detail__pred">{words(c.predicate)}</span>
+                  <button type="button" className="link-btn" onClick={() => onNavigate(c.node.id)}>{c.node.label}</button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="link-btn" onClick={() => onNavigate(c.node.id)}>{c.node.label}</button>
+                  <span className="detail__pred">{words(c.predicate)}</span>
+                  <span>{node.label}</span>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </aside>
   );
 }

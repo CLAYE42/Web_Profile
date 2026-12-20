@@ -44,12 +44,9 @@ export default function GraphHero() {
     return () => ro.disconnect();
   }, []);
 
-  // visible nodes: me, hubs, pinned highlights, and the children of expanded hubs
+  // visible nodes: me, the top-level hubs, pinned highlights, and the children of expanded nodes
   const { nodes, edges } = useMemo(() => {
-    const ids = new Set(["me"]);
-    graph.nodes.forEach((n) => {
-      if (n.type === "group" || n.pinned || expanded.has(n.parent)) ids.add(n.id);
-    });
+    const ids = graph.visibleIds(expanded);
     return {
       nodes: graph.nodes.filter((n) => ids.has(n.id)),
       edges: graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target)),
@@ -76,29 +73,37 @@ export default function GraphHero() {
     sim.reheat(0.6);
   }, [sim, nodes, edges]);
 
-  // selection and expansion
+  // Expand whatever is needed for a node to be on screen (only if it isn't already).
+  // On narrow screens only the path to the node stays open, so the graph never gets crowded.
   const reveal = useCallback((id) => {
-    const node = graph.byId.get(id);
-    const hub = node && node.type !== "group" ? node.parent : null;
-    if (hub && hub !== "me") setExpanded((prev) => (prev.has(hub) ? prev : new Set(narrow ? [hub] : [...prev, hub])));
+    setExpanded((prev) => {
+      if (graph.visibleIds(prev).has(id)) return prev;
+      const need = graph.ancestors(id);
+      return new Set(narrow ? need : [...prev, ...need]);
+    });
+  }, [narrow]);
+
+  // Open or close a node's children.
+  const toggle = useCallback((id) => {
+    setExpanded((prev) => {
+      if (prev.has(id)) {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      }
+      if (narrow) return new Set([...graph.ancestors(id), id]);
+      return new Set([...prev, id]);
+    });
   }, [narrow]);
 
   const select = useCallback((id) => {
     if (!id) { setSelectedId(null); return; }
     const node = graph.byId.get(id);
     if (!node) return;
-    if (node.type === "group") {
-      setExpanded((prev) => {
-        const next = new Set(narrow ? [] : prev);
-        if (!prev.has(id)) next.add(id);
-        else next.delete(id);
-        return next;
-      });
-    } else {
-      reveal(id);
-    }
+    reveal(id);
+    if (node.expandable) toggle(id);
     setSelectedId(id);
-  }, [narrow, reveal]);
+  }, [reveal, toggle]);
 
   useEffect(() => {
     if (selectedId && !nodes.some((n) => n.id === selectedId)) setSelectedId(null);
@@ -116,11 +121,12 @@ export default function GraphHero() {
     return ids;
   }, [q, filterType]);
 
+  // show the matches: expand everything above them
   useEffect(() => {
     if (!matchIds || matchIds.size === 0 || (matchIds.size > 14 && !filterType)) return;
     setExpanded((prev) => {
       const next = new Set(prev);
-      matchIds.forEach((id) => next.add(graph.byId.get(id).parent));
+      matchIds.forEach((id) => graph.ancestors(id).forEach((a) => next.add(a)));
       return next.size === prev.size ? prev : next;
     });
   }, [matchIds, filterType]);
