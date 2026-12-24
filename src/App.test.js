@@ -53,3 +53,16 @@ test("earlier experience is collapsed until expanded", () => {
   render(<App />);
   expect(screen.getByRole("button", { name: /Earlier experience/i })).toHaveAttribute("aria-expanded", "false");
 });
+
+test("graph caption reads name, role, location; controls and List switch are separate", () => {
+  render(<App />);
+  const hero = screen.getByRole("region", { name: /knowledge graph of/i });
+  const caption = hero.querySelector(".hero-caption");
+  expect([...caption.querySelectorAll("p")].slice(0, 3).map((p) => p.textContent)).toEqual([
+    "Erlend Clay",
+    "Legal Technologist at CMS",
+    "Glasgow",
+  ]);
+  expect(within(hero.querySelector(".graph-controls")).getByRole("button", { name: "Zoom in" })).toBeInTheDocument();
+  expect(within(hero.querySelector(".graph-view-toggle")).getByRole("button", { name: /List/ })).toBeInTheDocument();
+});

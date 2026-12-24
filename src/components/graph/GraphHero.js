@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { FaChevronDown, FaList, FaMinus, FaPlus, FaProjectDiagram, FaRedoAlt, FaSearch } from "react-icons/fa";
+import {
+  FaChevronDown, FaCompressArrowsAlt, FaExpandArrowsAlt, FaList, FaMinus, FaPlus, FaProjectDiagram, FaRedoAlt, FaSearch,
+} from "react-icons/fa";
 import GraphCanvas from "./GraphCanvas";
 import GraphList from "./GraphList";
 import DetailPanel from "./DetailPanel";
@@ -22,8 +24,8 @@ export default function GraphHero() {
   const [filterType, setFilterType] = useState(null);
   const [listView, setListView] = useState(false);
 
-  const narrow = size.width < 700;
-  const wide = size.width >= 900;
+  const narrow = size.width < 700; // phones: only the path to a node stays open
+  const wide = size.width >= 900; // below this the detail panel is a bottom sheet and the controls sit in a row
   const panelOpen = Boolean(selectedId);
 
   // size
@@ -53,12 +55,12 @@ export default function GraphHero() {
     };
   }, [expanded]);
 
-  // layout: leave room for the toolbar, caption and the detail panel
+  // layout: leave room for the toolbar, the left-hand controls, the caption and the detail panel
   useLayoutEffect(() => {
-    const top = narrow ? 110 : 84;
-    const bottom = narrow && panelOpen ? Math.round(size.height * 0.62) : 96;
-    const right = wide && panelOpen ? PANEL_WIDTH + 40 : 72;
-    const left = 24;
+    const top = wide ? 84 : 110; // below 900px the controls sit in a row under the toolbar
+    const bottom = !wide && panelOpen ? Math.round(size.height * 0.62) : 96; // bottom sheet
+    const right = wide && panelOpen ? PANEL_WIDTH + 40 : 48;
+    const left = wide ? 76 : 24; // the controls are a column on the left from 900px up
     sim.setLayout({
       width: size.width,
       height: size.height,
@@ -66,7 +68,7 @@ export default function GraphHero() {
       cx: (left + size.width - right) / 2,
       cy: (top + size.height - bottom) / 2,
     });
-  }, [sim, size, narrow, wide, panelOpen]);
+  }, [sim, size, wide, panelOpen]);
 
   useLayoutEffect(() => {
     sim.setData(nodes, edges);
@@ -204,24 +206,33 @@ export default function GraphHero() {
           ))}
         </div>
 
-        <div className="graph-controls">
-          {!listView && (
-            <>
-              <button type="button" className="icon-btn" aria-label="Zoom in" onClick={() => canvasRef.current && canvasRef.current.zoomBy(1.25)}><FaPlus aria-hidden="true" /></button>
-              <button type="button" className="icon-btn" aria-label="Zoom out" onClick={() => canvasRef.current && canvasRef.current.zoomBy(0.8)}><FaMinus aria-hidden="true" /></button>
-              <button type="button" className="icon-btn" aria-label="Reset view" onClick={() => canvasRef.current && canvasRef.current.reset()}><FaRedoAlt aria-hidden="true" /></button>
-              <button type="button" className="icon-btn icon-btn--text" onClick={() => setExpanded(expanded.size ? new Set() : new Set(graph.hubIds))}>
-                {expanded.size ? "Collapse" : "Expand"}
-              </button>
-            </>
-          )}
+        {!listView && (
+          <div className="graph-controls">
+            <button type="button" className="icon-btn" aria-label="Zoom in" onClick={() => canvasRef.current && canvasRef.current.zoomBy(1.25)}><FaPlus aria-hidden="true" /></button>
+            <button type="button" className="icon-btn" aria-label="Zoom out" onClick={() => canvasRef.current && canvasRef.current.zoomBy(0.8)}><FaMinus aria-hidden="true" /></button>
+            <button type="button" className="icon-btn" aria-label="Reset view" onClick={() => canvasRef.current && canvasRef.current.reset()}><FaRedoAlt aria-hidden="true" /></button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={expanded.size ? "Collapse all groups" : "Expand all groups"}
+              title={expanded.size ? "Collapse all groups" : "Expand all groups"}
+              onClick={() => setExpanded(expanded.size ? new Set() : new Set(graph.hubIds))}
+            >
+              {expanded.size ? <FaCompressArrowsAlt aria-hidden="true" /> : <FaExpandArrowsAlt aria-hidden="true" />}
+            </button>
+          </div>
+        )}
+
+        <div className="graph-view-toggle">
           <button type="button" className="icon-btn icon-btn--text" aria-pressed={listView} onClick={() => setListView((v) => !v)}>
             {listView ? <><FaProjectDiagram aria-hidden="true" /> Graph</> : <><FaList aria-hidden="true" /> List</>}
           </button>
         </div>
 
         <div className="hero-caption">
-          <p className="hero-caption__title">{profile.title} at {profile.employer} · {profile.location}</p>
+          <p className="hero-caption__name">{profile.name}</p>
+          <p className="hero-caption__role">{profile.title} at {profile.employer}</p>
+          <p className="hero-caption__location muted">{profile.location}</p>
           <p className="muted hero-caption__hint">
             <span className="hint--mouse">Click a node to explore, drag to play with it.</span>
             <span className="hint--touch">Tap a node to explore.</span>

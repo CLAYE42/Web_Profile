@@ -2,6 +2,7 @@
    src/styles.css — the only stylesheet.
    1 Tokens · 2 Base · 3 Nav · 4 Bento grid · 5 Tile + effects
    6 Content · 7 Disclosure · 8 Dialog · 9 Responsive · 10 Motion
+   11 Knowledge-graph hero
    ========================================================= */
 
 /* 1. Tokens ------------------------------------------------ */
@@ -399,9 +400,9 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .hero-overlay { position: absolute; inset: 0; pointer-events: none; }
 .hero-overlay > * { pointer-events: auto; }
 
-.graph-toolbar { position: absolute; top: 0.9rem; left: 1rem; right: 1rem; display: flex; align-items: center; gap: 0.45rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+/* top row: search and type filters (scrolls sideways); the List/Graph switch sits to its right */
+.graph-toolbar { position: absolute; top: 0.9rem; left: 1rem; right: 6.5rem; display: flex; align-items: center; gap: 0.45rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .graph-toolbar::-webkit-scrollbar { display: none; }
-.has-panel .graph-toolbar { right: calc(400px + 1.5rem); }
 
 .search { display: flex; align-items: center; gap: 0.5rem; flex: none; padding: 0.3rem 0.8rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--muted); }
 .search input { width: 9.5rem; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; }
@@ -423,14 +424,21 @@ a { color: var(--accent); text-underline-offset: 3px; }
 [data-type="education"] { --nc: var(--c-education); }
 [data-type="focus"] { --nc: var(--c-focus); }
 
-.graph-controls { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: stretch; gap: 0.4rem; }
-.has-panel .graph-controls { right: calc(400px + 1.5rem); }
-.icon-btn--text { width: auto; height: auto; padding: 0.4rem 0.7rem; border-radius: var(--radius-sm); background: var(--surface); font: inherit; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+/* zoom, reset and expand/collapse: a column on the left, so the detail panel never covers them */
+.graph-controls { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
 .graph-controls .icon-btn { background: var(--surface); }
 
+/* List / Graph switch: top right, above the detail panel */
+.graph-view-toggle { position: absolute; top: 0.9rem; right: 1rem; }
+.icon-btn--text { width: auto; height: auto; padding: 0.4rem 0.7rem; border-radius: var(--radius-sm); background: var(--surface); font: inherit; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+
+/* bottom left: name, role, location */
 .hero-caption { position: absolute; left: 1.25rem; bottom: 1.1rem; max-width: min(440px, 62%); }
-.hero-caption__title { margin: 0 0 0.15rem; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 600; }
-.hero-caption__hint { margin: 0; font-size: 0.9rem; }
+.hero-caption p { margin: 0; }
+.hero-caption__name { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; line-height: 1.15; }
+.hero-caption__role { margin-top: 0.15rem; font-size: 1rem; font-weight: 600; }
+.hero-caption__location { font-size: 0.92rem; }
+.hero-caption__hint { margin-top: 0.45rem; font-size: 0.82rem; }
 .hint--touch { display: none; }
 @media (hover: none) { .hint--mouse { display: none; } .hint--touch { display: inline; } }
 
@@ -484,16 +492,15 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 .theme-fab { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; width: 2.75rem; height: 2.75rem; background: var(--surface); box-shadow: var(--shadow); }
 
+/* below 900px the detail panel becomes a bottom sheet, so the controls move to a row under the toolbar */
 @media (max-width: 899px) {
-  .has-panel .graph-toolbar, .has-panel .graph-controls { right: 1rem; }
-  .has-panel .graph-controls { display: none; }
+  .graph-controls { top: 3.6rem; transform: none; flex-direction: row; }
   .detail { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; padding-bottom: 4.5rem; border-radius: var(--radius) var(--radius) 0 0; animation: sheet-in 0.3s ease-out; }
   .has-panel .hero-caption { display: none; }
 }
 @media (max-width: 600px) {
   .hero-graph { height: clamp(480px, calc(100svh - var(--nav-height) - 3.5rem), 760px); }
   .nav__links a { padding: 0.35rem 0.5rem; font-size: 0.88rem; }
-  .graph-controls { top: auto; bottom: 4.6rem; transform: none; }
   .hero-caption { right: 4rem; max-width: none; }
   .scroll-cue { display: none; }
 }
