@@ -1,7 +1,6 @@
 import React from "react";
 import Tile from "./Tile";
-import Chips from "./Chips";
-import { deliverySkills, platforms, platformLink } from "../data/content";
+import { platforms, platformLink } from "../data/content";
 
 export default function Platforms() {
   return (
@@ -18,7 +17,6 @@ export default function Platforms() {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={link.label}
                   style={{ color: "inherit", textDecoration: "none" }}
                 >
                   {platform.name}
@@ -30,8 +28,6 @@ export default function Platforms() {
           );
         })}
       </ul>
-      <h3>Professional delivery</h3>
-      <Chips items={deliverySkills} />
     </Tile>
   );
 }

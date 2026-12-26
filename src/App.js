@@ -12,6 +12,7 @@ import Projects from "./components/Projects";
 import EarlierExperience from "./components/EarlierExperience";
 import Contact from "./components/Contact";
 import ThemeToggle from "./components/ThemeToggle";
+import useNavVisibility from "./hooks/useNavVisibility";
 import usePointerFx from "./hooks/usePointerFx";
 import useReveal from "./hooks/useReveal";
 import useScrollSpy from "./hooks/useScrollSpy";
@@ -23,13 +24,14 @@ function App() {
   const rootRef = useRef(null);
   const { theme, toggle } = useTheme();
   const active = useScrollSpy(SECTION_IDS);
+  const navVisible = useNavVisibility("home");
 
   usePointerFx(rootRef);
   useReveal(rootRef);
 
   return (
     <div ref={rootRef} className="app">
-      <Nav active={active} />
+      <Nav active={active} visible={navVisible} />
       <GraphHero />
       <main className="container bento">
         <Intro />

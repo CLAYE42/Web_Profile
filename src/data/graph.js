@@ -4,12 +4,13 @@
 //
 // Structure (each level appears when its parent is expanded):
 //   me
-//   ├─ Work ──────────── organisation ── role ── professional delivery
+//   ├─ Work ──────────── organisation ── role
 //   ├─ Education ─────── school / university / certificate ── qualifications
 //   ├─ Projects ──────── University projects / Personal projects ── project
-//   ├─ Skills ────────── Coding skills / Professional skills ── skill
+//   ├─ Skills ────────── Coding skills / Professional skills ── skill / professional delivery
 //   └─ Legal Tech Platforms ── platform
-// "tree" edges form that hierarchy; "cross" edges link across it (project uses skill, etc.).
+// "tree" edges form that hierarchy; "cross" edges link across it (project uses skill, role delivers
+// a professional delivery item, role works with a platform, etc.).
 import {
   profile, links, currentRole, earlierRoles, platforms, platformLink, deliverySkills, skills, projects, education,
 } from "./content";
@@ -68,16 +69,17 @@ const slug = (s) =>
 // Project tech names that differ from the skill names
 const TECH_ALIASES = { "OpenAI GPT models": "OpenAI API", C: "C/C++" };
 
-// Which role each delivery item hangs off, and the verb for that edge.
+// Professional delivery items sit under Professional skills, and each one is also linked to the
+// role(s) it comes from: [role, verb] pairs. An item can belong to more than one role.
 // Every name in deliverySkills (content.js) must appear here.
 const DELIVERY = {
-  "Client portals": ["Legal Technologist", "delivers"],
-  "AI agents": ["Legal Technologist", "delivers"],
-  "Power Automate": ["Legal Technologist", "uses"],
-  "Demos & training": ["Legal Technologist", "delivers"],
-  "Requirements scoping": ["Legal Technologist", "performs"],
-  "Client dashboards": ["Legal Tech Support Analyst", "built"],
-  "Technical troubleshooting": ["Legal Tech Support Analyst", "performed"],
+  "Client portals": [["Legal Technologist", "delivers"]],
+  "AI agents": [["Legal Technologist", "delivers"]],
+  "Power Automate": [["Legal Technologist", "uses"]],
+  "Demos & training": [["Legal Technologist", "delivers"], ["Legal Tech Support Analyst", "performed"]],
+  "Requirements scoping": [["Legal Technologist", "performs"]],
+  "Client dashboards": [["Legal Tech Support Analyst", "built"]],
+  "Technical troubleshooting": [["Legal Technologist", "performs"], ["Legal Tech Support Analyst", "performed"]],
 };
 
 // Top level: what "me" connects to, and how.
@@ -179,24 +181,6 @@ export function buildGraph() {
     );
   });
 
-  // professional delivery: hangs off the role it belongs to
-  deliverySkills.forEach((name) => {
-    const rule = DELIVERY[name];
-    if (!rule) return;
-    addChild(
-      `role-${slug(rule[0])}`,
-      {
-        id: `delivery-${slug(name)}`,
-        type: "delivery",
-        label: name,
-        meta: rule[0],
-        summary: `Part of my solutions and delivery work as ${rule[0]} at CMS.`,
-        section: "platforms",
-      },
-      rule[1]
-    );
-  });
-
   // education: school, university, certificate -> qualifications
   const uni = education.university;
   const school = education.school;
@@ -292,6 +276,26 @@ export function buildGraph() {
     });
   });
 
+  // professional delivery: under Professional skills, linked to the role(s) it comes from
+  deliverySkills.forEach((name) => {
+    const rules = DELIVERY[name];
+    if (!rules) return;
+    const id = `delivery-${slug(name)}`;
+    addChild(
+      "skills-professional",
+      {
+        id,
+        type: "delivery",
+        label: name,
+        meta: rules.map(([role]) => role).join(" · "),
+        summary: `Professional delivery skill, from my work as ${rules.map(([role]) => role).join(" and ")} at CMS.`,
+        section: "skills",
+      },
+      "includes"
+    );
+    rules.forEach(([role, verb]) => link(`role-${slug(role)}`, id, verb));
+  });
+
   // projects: university and personal
   addChild(
     "projects",
@@ -361,6 +365,27 @@ export function buildGraph() {
 
   const expandableIds = nodes.filter((n) => n.expandable).map((n) => n.id);
 
+  // depth: me 0, top-level hubs 1, their children 2, and so on (parents are always created first)
+  nodes.forEach((n) => { n.depth = n.id === "me" ? 0 : byId.get(n.parent).depth + 1; });
+
+  // "Expand" opens one more level each time: the shallowest level that isn't fully open yet.
+  // Returns null when everything is already open.
+  const nextExpansion = (expanded) => {
+    const depths = [...new Set(nodes.filter((n) => n.expandable).map((n) => n.depth))].sort((a, b) => a - b);
+    for (let i = 0; i < depths.length; i += 1) {
+      const layer = nodes.filter((n) => n.expandable && n.depth === depths[i]);
+      if (layer.some((n) => !expanded.has(n.id))) return new Set([...expanded, ...layer.map((n) => n.id)]);
+    }
+    return null;
+  };
+
+  // "Collapse" closes the deepest open level. Returns null when nothing is open.
+  const previousExpansion = (expanded) => {
+    if (!expanded.size) return null;
+    const deepest = Math.max(...[...expanded].map((id) => (byId.get(id) ? byId.get(id).depth : 0)));
+    return new Set([...expanded].filter((id) => (byId.get(id) ? byId.get(id).depth : 0) < deepest));
+  };
+
   // ids of the nodes above this one that must be expanded for it to show (excluding "me")
   const ancestors = (id) => {
     const out = [];
@@ -394,7 +419,9 @@ export function buildGraph() {
         return { predicate: e.predicate, direction: out ? "out" : "in", node: byId.get(out ? e.target : e.source) };
       });
 
-  return { nodes, edges, byId, neighbours, ancestors, visibleIds, expandableIds, hubIds: HUBS.map((h) => h.id) };
+  return {
+    nodes, edges, byId, neighbours, ancestors, visibleIds, expandableIds, nextExpansion, previousExpansion, hubIds: HUBS.map((h) => h.id),
+  };
 }
 
 export const graph = buildGraph();

@@ -1,6 +1,6 @@
 import React from "react";
 import { FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
-import { links } from "../data/content";
+import { links, profile } from "../data/content";
 
 const items = [
   ["Home", "home"],
@@ -11,12 +11,15 @@ const items = [
   ["Contact", "contact"],
 ];
 
-export default function Nav({ active }) {
+// Name on the left, section links in the middle, social links on the right.
+// Slides in and out (see useNavVisibility); it also appears whenever something in it has focus.
+export default function Nav({ active, visible = true }) {
   // the intro tile counts as part of "Home"
   const current = active === "about" ? "home" : active;
   return (
-    <header className="nav">
+    <header className={`nav${visible ? " is-visible" : ""}`}>
       <nav className="container nav__inner" aria-label="Main">
+        <a href="#home" className="nav__name">{profile.name}</a>
         <ul className="nav__links">
           {items.map(([label, id]) => (
             <li key={id}>
@@ -25,9 +28,9 @@ export default function Nav({ active }) {
           ))}
         </ul>
         <ul className="nav__social">
-          <li><a href={links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub aria-hidden="true" /></a></li>
-          <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin aria-hidden="true" /></a></li>
           <li><a href={links.email} aria-label="Email"><FaEnvelope aria-hidden="true" /></a></li>
+          <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin aria-hidden="true" /></a></li>
+          <li><a href={links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub aria-hidden="true" /></a></li>
         </ul>
       </nav>
     </header>

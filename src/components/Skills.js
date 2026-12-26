@@ -1,7 +1,7 @@
 import React from "react";
 import Tile from "./Tile";
 import Chips from "./Chips";
-import { skills } from "../data/content";
+import { deliverySkills, skills } from "../data/content";
 
 const KINDS = [
   { kind: "coding", title: "Coding skills" },
@@ -24,6 +24,12 @@ export default function Skills() {
                 <Chips items={group.items} strong={group.level === "strong"} />
               </div>
             ))}
+          {kind === "professional" && (
+            <div>
+              <p className="muted">Professional delivery</p>
+              <Chips items={deliverySkills} />
+            </div>
+          )}
         </div>
       ))}
     </Tile>

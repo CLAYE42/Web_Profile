@@ -108,7 +108,7 @@ export function platformLink(platform) {
   return null;
 }
 
-// Which role each of these belongs to is defined in graph.js (DELIVERY).
+// These show under Professional skills. Which role(s) each one links to is defined in graph.js (DELIVERY).
 export const deliverySkills = [
   "Client portals",
   "AI agents",

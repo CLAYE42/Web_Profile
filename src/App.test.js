@@ -10,7 +10,9 @@ test("renders the graph hero, the profile below and the nav", () => {
   });
   const nav = screen.getByRole("navigation", { name: "Main" });
   expect(within(nav).getByRole("link", { name: "Home" })).toBeInTheDocument();
-  expect(within(nav).getByRole("link", { name: "GitHub" })).toBeInTheDocument();
+  ["Erlend Clay", "Email", "LinkedIn", "GitHub"].forEach((name) =>
+    expect(within(nav).getByRole("link", { name })).toBeInTheDocument()
+  );
 });
 
 test("hubs expand to show their children and open a detail panel", () => {
@@ -65,4 +67,30 @@ test("graph caption reads name, role, location; controls and List switch are sep
   ]);
   expect(within(hero.querySelector(".graph-controls")).getByRole("button", { name: "Zoom in" })).toBeInTheDocument();
   expect(within(hero.querySelector(".graph-view-toggle")).getByRole("button", { name: /List/ })).toBeInTheDocument();
+});
+
+test("a graph filter clears when you move to a node outside it", () => {
+  render(<App />);
+  const chip = screen.getByRole("button", { name: "Skill" });
+  fireEvent.click(chip);
+  expect(chip).toHaveAttribute("aria-pressed", "true");
+  fireEvent.keyDown(screen.getByRole("button", { name: /^Work, Group/ }), { key: "Enter" });
+  expect(chip).toHaveAttribute("aria-pressed", "false");
+});
+
+test("levels open and close one at a time, and reset closes everything", () => {
+  render(<App />);
+  const count = () => document.querySelectorAll(".node").length;
+  const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
+  const start = count();
+  press("Show next level");
+  const one = count();
+  press("Show next level");
+  expect(one).toBeGreaterThan(start);
+  expect(count()).toBeGreaterThan(one);
+  expect(screen.getByRole("button", { name: "Show next level" })).toBeDisabled();
+  press("Hide last level");
+  expect(count()).toBe(one);
+  press("Reset graph");
+  expect(count()).toBe(start);
 });

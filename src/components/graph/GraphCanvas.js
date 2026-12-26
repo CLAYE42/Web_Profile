@@ -8,7 +8,7 @@ const num = (v) => (Number.isFinite(v) ? v : 0);
 // The SVG graph. React renders structure and classes; the simulation moves things by writing
 // transforms straight to the DOM (see place()), so there are no re-renders per frame.
 export default function GraphCanvas({
-  ref, sim, nodes, edges, expanded, focusId, focusSet, selectedId, matchIds, onSelect, onHover,
+  ref, sim, nodes, edges, expanded, focusId, focusSet, selectedId, matchIds, onSelect, onHover, onInteract,
 }) {
   const svgRef = useRef(null);
   const viewRef = useRef(null);
@@ -101,6 +101,7 @@ export default function GraphCanvas({
   const onNodeDown = (e, node) => {
     if (e.button !== 0 || e.pointerType === "touch") return;
     e.stopPropagation();
+    drag.current = null;
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = toGraph(e);
     drag.current = { pointer: e.pointerId, node, sx: e.clientX, sy: e.clientY, moved: false, ox: node.x - p.x, oy: node.y - p.y };
@@ -110,6 +111,7 @@ export default function GraphCanvas({
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+    if (!d.moved && onInteract) onInteract(d.node.id); // dragging a node outside the filter clears it
     d.moved = true;
     const p = toGraph(e);
     sim.dragMove(d.node, p.x + d.ox, p.y + d.oy);
@@ -189,7 +191,8 @@ export default function GraphCanvas({
           {nodes.map((n) => {
             const expandable = n.expandable;
             const open = expanded.has(n.id);
-            const dim = (focusSet && !focusSet.has(n.id)) || (matchIds && !matchIds.has(n.id) && n.id !== "me");
+            // hovering or selecting takes priority over the filter, so highlighting still works while filtered
+            const dim = focusSet ? !focusSet.has(n.id) : Boolean(matchIds && !matchIds.has(n.id) && n.id !== "me");
             const cls = ["node", selectedId === n.id && "is-selected", focusId === n.id && "is-focus", dim && "is-dim", matchIds && matchIds.has(n.id) && "is-match"].filter(Boolean).join(" ");
             const activate = () => {
               if (suppressClick.current) { suppressClick.current = false; return; }

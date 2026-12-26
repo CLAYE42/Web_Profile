@@ -75,6 +75,12 @@ export default function GraphHero() {
     sim.reheat(0.6);
   }, [sim, nodes, edges]);
 
+  // drop the legend filter and the search, so nothing stays dimmed
+  const clearFilters = useCallback(() => {
+    setFilterType(null);
+    setQuery("");
+  }, []);
+
   // Expand whatever is needed for a node to be on screen (only if it isn't already).
   // On narrow screens only the path to the node stays open, so the graph never gets crowded.
   const reveal = useCallback((id) => {
@@ -97,15 +103,6 @@ export default function GraphHero() {
       return new Set([...prev, id]);
     });
   }, [narrow]);
-
-  const select = useCallback((id) => {
-    if (!id) { setSelectedId(null); return; }
-    const node = graph.byId.get(id);
-    if (!node) return;
-    reveal(id);
-    if (node.expandable) toggle(id);
-    setSelectedId(id);
-  }, [reveal, toggle]);
 
   useEffect(() => {
     if (selectedId && !nodes.some((n) => n.id === selectedId)) setSelectedId(null);
@@ -132,6 +129,39 @@ export default function GraphHero() {
       return next.size === prev.size ? prev : next;
     });
   }, [matchIds, filterType]);
+
+  // Moving on to something outside the filtered set (another node, or the background) clears the filter.
+  const leaveFilter = useCallback((id) => {
+    if (matchIds && !matchIds.has(id)) clearFilters();
+  }, [matchIds, clearFilters]);
+
+  const select = useCallback((id) => {
+    if (!id) { clearFilters(); setSelectedId(null); return; }
+    const node = graph.byId.get(id);
+    if (!node) return;
+    leaveFilter(id);
+    reveal(id);
+    if (node.expandable) toggle(id);
+    setSelectedId(id);
+  }, [clearFilters, leaveFilter, reveal, toggle]);
+
+  // the expand and collapse buttons move one level at a time
+  const deeper = graph.nextExpansion(expanded);
+  const shallower = graph.previousExpansion(expanded);
+  const showLevel = (next) => {
+    if (!next) return;
+    clearFilters();
+    setExpanded(next);
+  };
+
+  // full reset: everything closed, no filter or selection, zoom and position restored
+  const resetAll = () => {
+    clearFilters();
+    setSelectedId(null);
+    setHoverId(null);
+    setExpanded(new Set());
+    if (canvasRef.current) canvasRef.current.reset();
+  };
 
   const onSearchKey = (e) => {
     if (e.key === "Enter" && matchIds && matchIds.size) select([...matchIds][0]);
@@ -160,7 +190,7 @@ export default function GraphHero() {
       ref={heroRef}
       className={`hero-graph${panelOpen ? " has-panel" : ""}`}
       aria-label="Knowledge graph of Erlend Clay"
-      onKeyDown={(e) => { if (e.key === "Escape") setSelectedId(null); }}
+      onKeyDown={(e) => { if (e.key === "Escape") { setSelectedId(null); clearFilters(); } }}
     >
       {listView ? <GraphList onSelect={select} /> : (
         <GraphCanvas
@@ -175,6 +205,7 @@ export default function GraphHero() {
           matchIds={matchIds}
           onSelect={select}
           onHover={setHoverId}
+          onInteract={leaveFilter}
         />
       )}
 
@@ -210,16 +241,13 @@ export default function GraphHero() {
           <div className="graph-controls">
             <button type="button" className="icon-btn" aria-label="Zoom in" onClick={() => canvasRef.current && canvasRef.current.zoomBy(1.25)}><FaPlus aria-hidden="true" /></button>
             <button type="button" className="icon-btn" aria-label="Zoom out" onClick={() => canvasRef.current && canvasRef.current.zoomBy(0.8)}><FaMinus aria-hidden="true" /></button>
-            <button type="button" className="icon-btn" aria-label="Reset view" onClick={() => canvasRef.current && canvasRef.current.reset()}><FaRedoAlt aria-hidden="true" /></button>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={expanded.size ? "Collapse all groups" : "Expand all groups"}
-              title={expanded.size ? "Collapse all groups" : "Expand all groups"}
-              onClick={() => setExpanded(expanded.size ? new Set() : new Set(graph.hubIds))}
-            >
-              {expanded.size ? <FaCompressArrowsAlt aria-hidden="true" /> : <FaExpandArrowsAlt aria-hidden="true" />}
+            <button type="button" className="icon-btn" aria-label="Show next level" disabled={!deeper} onClick={() => showLevel(deeper)}>
+              <FaExpandArrowsAlt aria-hidden="true" />
             </button>
+            <button type="button" className="icon-btn" aria-label="Hide last level" disabled={!shallower} onClick={() => showLevel(shallower)}>
+              <FaCompressArrowsAlt aria-hidden="true" />
+            </button>
+            <button type="button" className="icon-btn" aria-label="Reset graph" onClick={resetAll}><FaRedoAlt aria-hidden="true" /></button>
           </div>
         )}
 
