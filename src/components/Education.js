@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import Section from "./Section";
 import Tile from "./Tile";
 import Grade from "./Grade";
 import Transcript from "./Transcript";
@@ -7,34 +8,52 @@ import { education } from "../data/content";
 export default function Education() {
   const dialogRef = useRef(null);
   const { university, school } = education;
+  const certificate = school.groups.find((g) => g.label === "YASS");
+  const levels = school.groups.filter((g) => g !== certificate);
 
   return (
-    <Tile id="education" className="t-edu">
-      <p className="eyebrow">{university.time}</p>
-      <h2>Education</h2>
-      <h3>{university.institution}</h3>
-      <p>
-        {university.qualification}
-        <br />
-        <strong>{university.classification}</strong>
-      </p>
-      <p className="award">{university.award}</p>
-      <ul className="transcript__list transcript__list--inline">
-        {university.headline.map((m) => (
-          <li key={m.name} className="transcript__row">
-            <span>{m.name}</span>
-            <Grade value={m.grade} />
-          </li>
-        ))}
-      </ul>
-      <h3>{school.institution}</h3>
-      <p className="muted">
-        {school.qualification} · {school.time}
-      </p>
-      <button type="button" className="btn btn--primary" data-magnetic onClick={() => dialogRef.current.showModal()}>
-        View full transcript
-      </button>
+    <Section id="education" title="Education" eyebrow="School and university">
+      <ol className="timeline">
+        <li className="timeline__item">
+          <p className="timeline__date">{university.time}</p>
+          <Tile className="timeline__card">
+            <h3>{university.institution}</h3>
+            <p>
+              {university.qualification}
+              <br />
+              <strong>{university.classification}</strong>
+            </p>
+            <p className="award">{university.award}</p>
+            <ul className="transcript__list transcript__list--inline">
+              {university.headline.map((m) => (
+                <li key={m.name} className="transcript__row">
+                  <span>{m.name}</span>
+                  <Grade value={m.grade} />
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="btn btn--primary" data-magnetic onClick={() => dialogRef.current.showModal()}>
+              View full transcript
+            </button>
+          </Tile>
+        </li>
+        <li className="timeline__item">
+          <p className="timeline__date">{school.time}</p>
+          <Tile className="timeline__card">
+            <h3>{school.institution}</h3>
+            <p className="muted">{school.qualification}</p>
+            {certificate && <p>{certificate.items[0].name} (via YASS)</p>}
+            <ul>
+              {levels.map((level) => (
+                <li key={level.label}>
+                  <strong>{level.label}:</strong> {level.items.map((i) => `${i.name} (${i.grade})`).join(", ")}
+                </li>
+              ))}
+            </ul>
+          </Tile>
+        </li>
+      </ol>
       <Transcript dialogRef={dialogRef} />
-    </Tile>
+    </Section>
   );
 }

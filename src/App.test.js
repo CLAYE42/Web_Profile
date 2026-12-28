@@ -94,3 +94,23 @@ test("levels open and close one at a time, and reset closes everything", () => {
   press("Reset graph");
   expect(count()).toBe(start);
 });
+
+test("experience timeline stacks the CMS roles and reveals earlier jobs on request", () => {
+  render(<App />);
+  const experience = screen.getByRole("region", { name: "Experience" });
+  expect(within(experience).getByRole("heading", { level: 4, name: "Legal Technologist" })).toBeInTheDocument();
+  expect(within(experience).getByRole("heading", { level: 4, name: "Legal Tech Support Analyst" })).toBeInTheDocument();
+  expect(document.getElementById("earlier-list")).not.toBeVisible();
+  fireEvent.click(within(experience).getByRole("button", { name: "Show earlier experience" }));
+  expect(document.getElementById("earlier-list")).toBeVisible();
+});
+
+test("page sections keep the ids the graph links to, with projects split in two", () => {
+  render(<App />);
+  ["about", "experience", "earlier", "platforms", "projects", "skills", "education", "contact"].forEach((id) =>
+    expect(document.getElementById(id)).not.toBeNull()
+  );
+  ["University projects", "Personal projects"].forEach((name) =>
+    expect(screen.getByRole("heading", { level: 3, name })).toBeInTheDocument()
+  );
+});

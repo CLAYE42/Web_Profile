@@ -3,13 +3,11 @@ import React, { useRef } from "react";
 import Nav from "./components/Nav";
 import GraphHero from "./components/graph/GraphHero";
 import Intro from "./components/Intro";
-import CurrentRole from "./components/CurrentRole";
-import Dissertation from "./components/Dissertation";
+import Experience from "./components/Experience";
 import Platforms from "./components/Platforms";
 import Skills from "./components/Skills";
 import Education from "./components/Education";
 import Projects from "./components/Projects";
-import EarlierExperience from "./components/EarlierExperience";
 import Contact from "./components/Contact";
 import ThemeToggle from "./components/ThemeToggle";
 import useNavVisibility from "./hooks/useNavVisibility";
@@ -33,15 +31,17 @@ function App() {
     <div ref={rootRef} className="app">
       <Nav active={active} visible={navVisible} />
       <GraphHero />
-      <main className="container bento">
-        <Intro />
-        <CurrentRole />
-        <Dissertation />
+      <main>
+        <div className="band">
+          <div className="container">
+            <Intro />
+          </div>
+        </div>
+        <Experience />
         <Platforms />
+        <Projects />
         <Skills />
         <Education />
-        <Projects />
-        <EarlierExperience />
         <Contact />
       </main>
       <p className="container copyright muted">© {new Date().getFullYear()} Erlend Clay</p>

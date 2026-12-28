@@ -174,7 +174,7 @@ export function buildGraph() {
         meta: `${role.company} · ${role.time}`,
         summary: role.summary,
         points: role.highlights,
-        section: isCurrentRole ? "experience" : "earlier",
+        section: role.company === currentRole.company ? "experience" : "earlier",
         pinned: isCurrentRole,
       },
       isCurrentRole ? "employs_as" : "employed_as"

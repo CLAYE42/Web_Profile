@@ -1,26 +1,17 @@
 import React from "react";
-import Tile from "./Tile";
+import Section from "./Section";
 import { platforms, platformLink } from "../data/content";
 
 export default function Platforms() {
   return (
-    <Tile id="platforms" className="t-platforms">
-      <p className="eyebrow">Familiar with</p>
-      <h2>Legal Tech Platforms</h2>
-      <ul className="chips">
+    <Section id="platforms" title="Legal Tech Platforms" eyebrow="Familiar with" alt>
+      <ul className="chips chips--large">
         {platforms.map((platform) => {
           const link = platformLink(platform);
           return (
             <li key={platform.name} className="chip chip--strong">
               {link ? (
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: "inherit", textDecoration: "none" }}
-                >
-                  {platform.name}
-                </a>
+                <a href={link.url} target="_blank" rel="noopener noreferrer">{platform.name}</a>
               ) : (
                 platform.name
               )}
@@ -28,6 +19,6 @@ export default function Platforms() {
           );
         })}
       </ul>
-    </Tile>
+    </Section>
   );
 }

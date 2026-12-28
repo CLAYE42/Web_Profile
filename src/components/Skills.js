@@ -1,37 +1,38 @@
 import React from "react";
+import Section from "./Section";
 import Tile from "./Tile";
 import Chips from "./Chips";
 import { deliverySkills, skills } from "../data/content";
 
-const KINDS = [
-  { kind: "coding", title: "Coding skills" },
-  { kind: "professional", title: "Professional skills" },
-];
-
 export default function Skills() {
+  const coding = skills.filter((g) => g.kind === "coding");
+  const professional = skills.filter((g) => g.kind === "professional");
   return (
-    <Tile id="skills" className="t-skills">
-      <p className="eyebrow">What I work with</p>
-      <h2>Skills</h2>
-      {KINDS.map(({ kind, title }) => (
-        <div key={kind} className="skill-group">
-          <h3>{title}</h3>
-          {skills
-            .filter((group) => group.kind === kind)
-            .map((group) => (
-              <div key={group.group}>
-                {kind === "coding" && <p className="muted">{group.group}</p>}
-                <Chips items={group.items} strong={group.level === "strong"} />
-              </div>
-            ))}
-          {kind === "professional" && (
-            <div>
-              <p className="muted">Professional delivery</p>
-              <Chips items={deliverySkills} />
+    <Section id="skills" title="Skills" eyebrow="What I work with" alt>
+      <div className="columns">
+        <Tile>
+          <h3>Coding skills</h3>
+          {coding.map((group) => (
+            <div key={group.group} className="skill-group">
+              <p className="muted">{group.group}</p>
+              <Chips items={group.items} strong={group.level === "strong"} />
             </div>
-          )}
-        </div>
-      ))}
-    </Tile>
+          ))}
+        </Tile>
+        <Tile>
+          <h3>Professional skills</h3>
+          {professional.map((group) => (
+            <div key={group.group} className="skill-group">
+              <p className="muted">Working with people</p>
+              <Chips items={group.items} />
+            </div>
+          ))}
+          <div className="skill-group">
+            <p className="muted">Professional delivery</p>
+            <Chips items={deliverySkills} />
+          </div>
+        </Tile>
+      </div>
+    </Section>
   );
 }
