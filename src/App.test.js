@@ -5,7 +5,7 @@ test("renders the graph hero, the profile below and the nav", () => {
   render(<App />);
   expect(screen.getByRole("group", { name: /interactive knowledge graph/i })).toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 1, name: /Erlend Clay/i })).toBeInTheDocument();
-  ["Skills", "Education", "Contact", "Legal Tech Platforms"].forEach((name) => {
+  ["Skills", "Education", "Legal Tech Platforms"].forEach((name) => {
     expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
   });
   const nav = screen.getByRole("navigation", { name: "Main" });

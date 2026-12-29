@@ -10,7 +10,6 @@ import Education from "./components/Education";
 import Projects from "./components/Projects";
 import Contact from "./components/Contact";
 import ThemeToggle from "./components/ThemeToggle";
-import useNavVisibility from "./hooks/useNavVisibility";
 import usePointerFx from "./hooks/usePointerFx";
 import useReveal from "./hooks/useReveal";
 import useScrollSpy from "./hooks/useScrollSpy";
@@ -22,14 +21,13 @@ function App() {
   const rootRef = useRef(null);
   const { theme, toggle } = useTheme();
   const active = useScrollSpy(SECTION_IDS);
-  const navVisible = useNavVisibility("home");
 
   usePointerFx(rootRef);
   useReveal(rootRef);
 
   return (
     <div ref={rootRef} className="app">
-      <Nav active={active} visible={navVisible} />
+      <Nav active={active} />
       <GraphHero />
       <main>
         <div className="band">
@@ -42,9 +40,8 @@ function App() {
         <Projects />
         <Skills />
         <Education />
-        <Contact />
       </main>
-      <p className="container copyright muted">© {new Date().getFullYear()} Erlend Clay</p>
+      <Contact />
       <ThemeToggle theme={theme} onToggle={toggle} />
     </div>
   );

@@ -351,15 +351,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
   .dialog__head, .dialog__body { padding-left: 1rem; padding-right: 1rem; }
 }
 
-/* two-row nav on small screens: name and social on top, links underneath */
-@media (max-width: 760px) {
-  :root { --nav-height: 5.5rem; }
-  .nav__inner { grid-template-columns: 1fr auto; grid-template-areas: "name social" "links links"; padding-top: 0.35rem; padding-bottom: 0.35rem; }
-  .nav__name { grid-area: name; }
-  .nav__social { grid-area: social; }
-  .nav__links { grid-area: links; justify-self: stretch; }
-}
-
 /* 10. Motion ----------------------------------------------- */
 @keyframes pulse {
   0% { box-shadow: 0 0 0 0 var(--accent); }
@@ -493,19 +484,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 .theme-fab { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; width: 2.75rem; height: 2.75rem; background: var(--surface); box-shadow: var(--shadow); }
 
-/* below 900px the detail panel becomes a bottom sheet, so the controls move to a row under the toolbar */
-@media (max-width: 899px) {
-  .graph-controls { top: 3.6rem; transform: none; flex-direction: row; }
-  .detail { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; padding-bottom: 4.5rem; border-radius: var(--radius) var(--radius) 0 0; animation: sheet-in 0.3s ease-out; }
-  .has-panel .hero-caption { display: none; }
-}
-@media (max-width: 600px) {
-  .hero-graph { height: clamp(480px, calc(100svh - 3.5rem), 760px); }
-  .nav__links a { padding: 0.35rem 0.5rem; font-size: 0.88rem; }
-  .hero-caption { right: 4rem; max-width: none; }
-  .scroll-cue { display: none; }
-}
-
 @keyframes node-in { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
 @keyframes flow { to { stroke-dashoffset: -20; } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
@@ -514,4 +492,37 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .node__body, .edge.is-active line, .scroll-cue, .detail { animation: none; }
+}
+
+.nav { position: sticky; transform: none; }
+.nav__menu, .detail__hide, .detail-peek { display: none; }
+.filters { display: contents; }
+.hero-graph { height: calc(100svh - var(--nav-height)); min-height: 480px; }
+.transcript-btn { margin-bottom: 1.25rem; }
+.show-more { margin-top: var(--gap); }
+.footer { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 1.25rem; padding-top: 1.5rem; padding-bottom: 4.5rem; border-top: 1px solid var(--rule); }
+.dialog--doc { height: calc(100vh - 2rem); }
+.dialog--doc iframe { flex: 1; width: 100%; border: 0; }
+
+@media (max-width: 899px) {
+  .nav__inner { display: flex; }
+  .nav__menu { display: grid; }
+  .nav__links { display: none; position: absolute; top: 100%; left: 0.5rem; flex-direction: column; min-width: 12rem; padding: 0.5rem; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .nav.is-open .nav__links { display: flex; }
+  .nav__social { margin-left: auto; margin-right: 2.75rem; }
+  .nav__social a { width: 1.9rem; }
+  .theme-fab { top: 0.5rem; bottom: auto; right: 0.6rem; width: 2.5rem; height: 2.5rem; }
+  .hero-caption { top: 0.6rem; bottom: auto; left: 0.9rem; right: 0.9rem; max-width: none; }
+  .graph-toolbar { top: auto; bottom: 0.7rem; left: 0.7rem; right: 6.5rem; overflow: visible; }
+  .search { flex: 1; min-height: 2.5rem; }
+  .search input { width: 100%; font-size: 1rem; }
+  .filters { display: none; position: absolute; bottom: calc(100% + 0.5rem); left: 0; right: -3rem; flex-wrap: wrap; gap: 0.4rem; }
+  .filters.is-open { display: flex; }
+  .graph-view-toggle { top: auto; bottom: 0.85rem; right: 0.7rem; }
+  .graph-controls { left: auto; right: 0.7rem; top: auto; bottom: 7.5rem; transform: none; }
+  .scroll-cue { display: none; }
+  .node { touch-action: none; -webkit-touch-callout: none; }
+  .detail { inset: 0; width: auto; border: 0; border-radius: 0; animation: sheet-in 0.3s ease-out; }
+  .detail__hide { display: inline-flex; margin-bottom: 0.8rem; }
+  .detail-peek { display: inline-flex; position: absolute; z-index: 5; left: 50%; bottom: 4rem; translate: -50% 0; white-space: nowrap; background: var(--surface); }
 }

@@ -22,6 +22,8 @@ export default function GraphHero() {
   const [hoverId, setHoverId] = useState(null);
   const [query, setQuery] = useState("");
   const [filterType, setFilterType] = useState(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [openCount, setOpenCount] = useState(0);
   const [listView, setListView] = useState(false);
 
   const narrow = size.width < 700; // phones: only the path to a node stays open
@@ -57,10 +59,10 @@ export default function GraphHero() {
 
   // layout: leave room for the toolbar, the left-hand controls, the caption and the detail panel
   useLayoutEffect(() => {
-    const top = wide ? 84 : 110; // below 900px the controls sit in a row under the toolbar
-    const bottom = !wide && panelOpen ? Math.round(size.height * 0.62) : 96; // bottom sheet
-    const right = wide && panelOpen ? PANEL_WIDTH + 40 : 48;
-    const left = wide ? 76 : 24; // the controls are a column on the left from 900px up
+    const top = wide ? 84 : 130; // phones: the caption sits at the top
+    const bottom = wide ? 96 : 80; // phones: search bar. The details pop-up never resizes the graph.
+    const right = wide ? (panelOpen ? PANEL_WIDTH + 40 : 48) : 60;
+    const left = wide ? 76 : 16;
     sim.setLayout({
       width: size.width,
       height: size.height,
@@ -136,6 +138,8 @@ export default function GraphHero() {
   }, [matchIds, clearFilters]);
 
   const select = useCallback((id) => {
+    setFiltersOpen(false);
+    setOpenCount((c) => c + 1);
     if (!id) { clearFilters(); setSelectedId(null); return; }
     const node = graph.byId.get(id);
     if (!node) return;
@@ -218,10 +222,12 @@ export default function GraphHero() {
               value={query}
               placeholder="Search the graph"
               aria-label="Search the graph"
+              onFocus={() => setFiltersOpen(true)}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onSearchKey}
             />
           </label>
+          <div className={`filters${filtersOpen ? " is-open" : ""}`}>
           {LEGEND.map((type) => (
             <button
               key={type}
@@ -235,6 +241,7 @@ export default function GraphHero() {
               {TYPE_LABELS[type]}
             </button>
           ))}
+          </div>
         </div>
 
         {!listView && (
@@ -276,6 +283,7 @@ export default function GraphHero() {
       {panelOpen && (
         <DetailPanel
           nodeId={selectedId}
+          openCount={openCount}
           onClose={() => setSelectedId(null)}
           onNavigate={select}
           onJump={(section) => { if (narrow) setSelectedId(null); jump(section); }}

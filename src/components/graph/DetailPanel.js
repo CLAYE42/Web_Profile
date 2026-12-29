@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FaChevronDown, FaTimes } from "react-icons/fa";
+import DocViewer from "../DocViewer";
 import { graph, TYPE_LABELS } from "../../data/graph";
 
 const words = (predicate) => predicate.replace(/_/g, " ");
@@ -7,9 +8,11 @@ const words = (predicate) => predicate.replace(/_/g, " ");
 // Docked card on desktop, bottom sheet on mobile (CSS decides). Non-modal, so the graph
 // stays visible. Connections are shown as triplets (subject, predicate, object), hidden until
 // asked for, and the other node in each one is a button that walks the graph.
-export default function DetailPanel({ nodeId, onClose, onNavigate, onJump }) {
+export default function DetailPanel({ nodeId, openCount, onClose, onNavigate, onJump }) {
   const ref = useRef(null);
   const [showConnections, setShowConnections] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => setHidden(false), [nodeId, openCount]);
   const node = graph.byId.get(nodeId);
   const connections = graph.neighbours(nodeId);
 
@@ -19,12 +22,16 @@ export default function DetailPanel({ nodeId, onClose, onNavigate, onJump }) {
   }, [nodeId]);
 
   if (!node) return null;
+  if (hidden) {
+    return <button type="button" className="btn detail-peek" onClick={() => setHidden(false)}>Show info: {node.label}</button>;
+  }
 
   return (
     <aside ref={ref} className="detail" aria-labelledby="detail-title" tabIndex={-1}>
       <button type="button" className="icon-btn detail__close" onClick={onClose} aria-label="Close details">
         <FaTimes aria-hidden="true" />
       </button>
+      <button type="button" className="btn detail__hide" onClick={() => setHidden(true)}>Hide info</button>
       <p className="detail__type" data-type={node.type}>
         <span className="detail__dot" aria-hidden="true" />
         {TYPE_LABELS[node.type]}
@@ -40,6 +47,7 @@ export default function DetailPanel({ nodeId, onClose, onNavigate, onJump }) {
           ))}
         </ul>
       )}
+      {node.dissertation && <p><DocViewer file={node.dissertation} /></p>}
       {node.links.length > 0 && (
         <p className="detail__links">
           {node.links.map((l) => (

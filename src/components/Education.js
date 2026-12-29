@@ -8,11 +8,14 @@ import { education } from "../data/content";
 export default function Education() {
   const dialogRef = useRef(null);
   const { university, school } = education;
-  const certificate = school.groups.find((g) => g.label === "YASS");
+  const certificate = school.groups.find((g) => g.certificate);
   const levels = school.groups.filter((g) => g !== certificate);
 
   return (
     <Section id="education" title="Education" eyebrow="School and university">
+      <button type="button" className="btn btn--primary transcript-btn" data-magnetic onClick={() => dialogRef.current.showModal()}>
+              View full transcript
+            </button>
       <ol className="timeline">
         <li className="timeline__item">
           <p className="timeline__date">{university.time}</p>
@@ -32,9 +35,6 @@ export default function Education() {
                 </li>
               ))}
             </ul>
-            <button type="button" className="btn btn--primary" data-magnetic onClick={() => dialogRef.current.showModal()}>
-              View full transcript
-            </button>
           </Tile>
         </li>
         <li className="timeline__item">
@@ -42,7 +42,7 @@ export default function Education() {
           <Tile className="timeline__card">
             <h3>{school.institution}</h3>
             <p className="muted">{school.qualification}</p>
-            {certificate && <p>{certificate.items[0].name} (via YASS)</p>}
+            {certificate && <p>{certificate.items[0].name} (via {certificate.label})</p>}
             <ul>
               {levels.map((level) => (
                 <li key={level.label}>

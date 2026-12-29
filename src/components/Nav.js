@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
 import { links, profile } from "../data/content";
 
@@ -12,15 +12,16 @@ const items = [
 ];
 
 // Name on the left, section links in the middle, social links on the right.
-// Slides in and out (see useNavVisibility); it also appears whenever something in it has focus.
-export default function Nav({ active, visible = true }) {
+export default function Nav({ active }) {
+  const [open, setOpen] = useState(false);
   // the intro tile counts as part of "Home"
   const current = active === "about" ? "home" : active;
   return (
-    <header className={`nav${visible ? " is-visible" : ""}`}>
+    <header className={`nav${open ? " is-open" : ""}`} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <nav className="container nav__inner" aria-label="Main">
+        <button type="button" className="icon-btn nav__menu" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>☰</button>
         <a href="#home" className="nav__name">{profile.name}</a>
-        <ul className="nav__links">
+        <ul className="nav__links" onClick={() => setOpen(false)}>
           {items.map(([label, id]) => (
             <li key={id}>
               <a href={`#${id}`} aria-current={current === id ? "true" : undefined}>{label}</a>

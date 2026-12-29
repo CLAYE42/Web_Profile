@@ -1,5 +1,6 @@
 import React from "react";
 import Tile from "./Tile";
+import DocViewer from "./DocViewer";
 import Chips from "./Chips";
 import { projects } from "../data/content";
 
@@ -13,6 +14,7 @@ export default function Dissertation() {
       <p className="award">{lead.award}</p>
       <p>{lead.description}</p>
       <Chips items={lead.tech} strong />
+      {lead.dissertation && <p><DocViewer file={lead.dissertation} /></p>}
       <p className="project-links">
         {lead.links.map((link) => (
           <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>

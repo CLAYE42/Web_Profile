@@ -18,7 +18,9 @@ export const links = {
   linkedin: "https://www.linkedin.com/in/erlend-clay-1735a5310/",
 };
 
-export const currentRole = {
+// Newest first. The first role is your current one.
+export const roles = [
+{
   company: "CMS",
   role: "Legal Technologist",
   time: "Dec 2026 – Present",
@@ -31,9 +33,7 @@ export const currentRole = {
     "Build and implement medium-complexity legal tech solutions, from client portals and AI agent workflows to small coded dashboards, with a focus on quality, usability and compliance.",
     "Use Power Automate for internal efficiency projects, and take part in structured testing for system upgrades and new tool rollouts.",
   ],
-};
-
-export const earlierRoles = [
+},
   {
     company: "CMS",
     role: "Legal Tech Support Analyst",
@@ -76,6 +76,7 @@ export const earlierRoles = [
     ],
   },
 ];
+export const [currentRole, ...earlierRoles] = roles;
 
 // Legal tech platforms. `url` is the vendor's own site. If a vendor site is down or has moved,
 // set `url` to null and the Legal Technology Hub page in `hubUrl` is used instead.
@@ -108,16 +109,20 @@ export function platformLink(platform) {
   return null;
 }
 
-// These show under Professional skills. Which role(s) each one links to is defined in graph.js (DELIVERY).
-export const deliverySkills = [
-  "Client portals",
-  "AI agents",
-  "Power Automate",
-  "Client dashboards",
-  "Technical troubleshooting",
-  "Demos & training",
-  "Requirements scoping",
-];
+// Professional delivery skills, each with the [role, verb] pairs it comes from.
+export const delivery = {
+  "Client portals": [["Legal Technologist", "delivers"]],
+  "AI agents": [["Legal Technologist", "delivers"]],
+  "Power Automate": [["Legal Technologist", "uses"]],
+  "Client dashboards": [["Legal Tech Support Analyst", "built"]],
+  "Technical troubleshooting": [["Legal Technologist", "performs"], ["Legal Tech Support Analyst", "performed"]],
+  "Demos & training": [["Legal Technologist", "delivers"], ["Legal Tech Support Analyst", "performed"]],
+  "Requirements scoping": [["Legal Technologist", "performs"]],
+};
+export const deliverySkills = Object.keys(delivery);
+
+// Project tech names that differ from the skill names.
+export const techAliases = { "OpenAI GPT models": "OpenAI API", C: "C/C++" };
 
 // kind: "coding" or "professional".
 // level: "strong" renders as a filled chip, "normal" as an outlined chip.
@@ -147,13 +152,15 @@ export const skills = [
 export const projects = [
   {
     tier: "lead",
+    wonAward: true,
     category: "university",
     title: "Knowledge Triplet Extraction (Honours Dissertation)",
     award: "Prize for best dissertation evaluation, Computing Science class of 2025",
     time: "2024–2025",
     tech: ["Python", "OpenAI GPT models", "FAISS", "Sentence Transformers", "LlamaIndex", "LangChain", "JSON"],
     description:
-      "Researched an automated knowledge triplet extraction pipeline for Lexaii's legal judgment system using Large Language Models. Developed and implemented multi-step prompting, semantic retrieval and contextual knowledge injection to improve triplet accuracy. Full dissertation available on request via email.",
+      "Motivated by legal judgment analysis with Lexaii: a multi-step Chain-of-Action prompting pipeline for extracting knowledge triplets with LLMs. Evaluated on the WebNLG and NYT benchmarks, reaching a peak F1 of 0.75 with knowledge injection on WebNLG*.",
+    dissertation: "/dissertation.pdf",
     links: [{ label: "Lexaii", url: "https://lexaii.com" }],
   },
   {
@@ -197,6 +204,7 @@ export const projects = [
     tier: "other",
     category: "personal",
     title: "Budgit",
+    live: "https://claye42.github.io/budgit/",
     tech: ["JavaScript"],
     // TODO: expand this description (and the tech list) once you are happy with how Budgit works.
     description: "A simple budgeting web app.",
@@ -206,6 +214,7 @@ export const projects = [
     tier: "other",
     category: "personal",
     title: "Pokédex Web App",
+    live: "https://claye42.github.io/pokemon-wiki/",
     tech: ["HTML", "CSS", "JavaScript"],
     description:
       "A retro-styled Pokédex built with vanilla HTML, CSS and JavaScript and no frameworks, using live data from the PokéAPI. Features typeahead search, evolution chains, move learnsets and encounter locations.",
@@ -252,6 +261,8 @@ export const education = {
     time: "2021–2025",
     classification: "Second Class Honours (Division I)",
     award: "University of Glasgow School of Computing Science – Level 4 Project with the Best Evaluation (2025)",
+    awardShort: "Level 4 Project Award",
+    awardYear: "2025",
     headline: [
       { name: "Individual Project", grade: "A2" },
       { name: "Human Centered Security", grade: "A4" },
@@ -316,6 +327,8 @@ export const education = {
     groups: [
       {
         label: "YASS",
+        certificate: true,
+        short: "Open University Certificate",
         items: [{ name: "Open University – Certificate of Higher Education in Computing and IT" }],
       },
       { label: "Scottish Advanced Highers", items: [{ name: "Mathematics", grade: "B" }] },

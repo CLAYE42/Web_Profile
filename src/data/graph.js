@@ -12,7 +12,7 @@
 // "tree" edges form that hierarchy; "cross" edges link across it (project uses skill, role delivers
 // a professional delivery item, role works with a platform, etc.).
 import {
-  profile, links, currentRole, earlierRoles, platforms, platformLink, deliverySkills, skills, projects, education,
+  profile, links, currentRole, earlierRoles, platforms, platformLink, deliverySkills, delivery as DELIVERY, techAliases as TECH_ALIASES, skills, projects, education,
 } from "./content";
 
 export const TYPE_LABELS = {
@@ -35,7 +35,7 @@ export const LEGEND = ["organisation", "role", "project", "skill", "platform", "
 // everything else says something specific.
 export const PREDICATES = [
   "has",
-  "familiar_with",
+  "worked_with",
   "split_into",
   "includes",
   "working_at",
@@ -67,20 +67,10 @@ const slug = (s) =>
     .replace(/(^-|-$)/g, "");
 
 // Project tech names that differ from the skill names
-const TECH_ALIASES = { "OpenAI GPT models": "OpenAI API", C: "C/C++" };
 
 // Professional delivery items sit under Professional skills, and each one is also linked to the
 // role(s) it comes from: [role, verb] pairs. An item can belong to more than one role.
 // Every name in deliverySkills (content.js) must appear here.
-const DELIVERY = {
-  "Client portals": [["Legal Technologist", "delivers"]],
-  "AI agents": [["Legal Technologist", "delivers"]],
-  "Power Automate": [["Legal Technologist", "uses"]],
-  "Demos & training": [["Legal Technologist", "delivers"], ["Legal Tech Support Analyst", "performed"]],
-  "Requirements scoping": [["Legal Technologist", "performs"]],
-  "Client dashboards": [["Legal Tech Support Analyst", "built"]],
-  "Technical troubleshooting": [["Legal Technologist", "performs"], ["Legal Tech Support Analyst", "performed"]],
-};
 
 // Top level: what "me" connects to, and how.
 const HUBS = [
@@ -88,7 +78,7 @@ const HUBS = [
   { id: "education", label: "Education", predicate: "has", section: "education", summary: "School, university and certificate, with full grades." },
   { id: "projects", label: "Projects", predicate: "has", section: "projects", summary: "Things I've built, from university work to personal projects." },
   { id: "skills", label: "Skills", predicate: "has", section: "skills", summary: "Coding skills and professional skills." },
-  { id: "platforms", label: "Legal Tech Platforms", predicate: "familiar_with", section: "platforms", summary: "Legal tech platforms I'm familiar with. Select one to open its website." },
+  { id: "platforms", label: "Legal Tech Platforms", predicate: "worked_with", section: "platforms", summary: "Legal tech platforms I've worked with. Select one to open its website." },
 ];
 
 export function buildGraph() {
@@ -184,7 +174,7 @@ export function buildGraph() {
   // education: school, university, certificate -> qualifications
   const uni = education.university;
   const school = education.school;
-  const ouGroup = school.groups.find((g) => g.label === "YASS");
+  const ouGroup = school.groups.find((g) => g.certificate);
   const schoolGroups = school.groups.filter((g) => g !== ouGroup);
 
   addChild(
@@ -206,7 +196,7 @@ export function buildGraph() {
   addChild(
     "education",
     {
-      id: "edu-ou", type: "education", label: "Open University Certificate", meta: "via YASS",
+      id: "edu-ou", type: "education", label: ouGroup?.short || "Certificate", meta: ouGroup ? `via ${ouGroup.label}` : "",
       summary: ouGroup ? ouGroup.items[0].name : "", section: "education",
     },
     "completed"
@@ -225,7 +215,7 @@ export function buildGraph() {
   addChild(
     "edu-uofg",
     {
-      id: "edu-award", type: "education", label: "Level 4 Project Award", meta: "2025",
+      id: "edu-award", type: "education", label: uni.awardShort, meta: uni.awardYear,
       summary: uni.award, section: "education",
     },
     "awarded"
@@ -288,7 +278,7 @@ export function buildGraph() {
         type: "delivery",
         label: name,
         meta: rules.map(([role]) => role).join(" · "),
-        summary: `Professional delivery skill, from my work as ${rules.map(([role]) => role).join(" and ")} at CMS.`,
+        summary: `Professional delivery skill, from my work as ${rules.map(([role]) => role).join(" and ")} at ${[...new Set(rules.map(([r]) => [currentRole, ...earlierRoles].find((x) => x.role === r)?.company))].join(" and ")}.`,
         section: "skills",
       },
       "includes"
@@ -318,7 +308,8 @@ export function buildGraph() {
         meta: p.time || "",
         summary: p.description,
         points: [`Built with: ${p.tech.join(", ")}`],
-        links: p.links,
+        links: p.live ? [{ label: "Try it", url: p.live }, ...p.links] : p.links,
+        dissertation: p.dissertation,
         award: p.award,
         section: "projects",
       },
@@ -330,7 +321,7 @@ export function buildGraph() {
       if (skill) link(node.id, skill.id, "uses");
     });
   });
-  link("project-knowledge-triplet-extraction", "edu-award", "won");
+  projects.filter((p) => p.wonAward).forEach((p) => link(`project-${slug(p.title.replace(/\s*\(.*\)$/, ""))}`, "edu-award", "won"));
 
   // legal tech platforms (each links out; the Legal Technology Hub is the fallback)
   platforms.forEach((platform) => {
@@ -342,7 +333,7 @@ export function buildGraph() {
         id,
         type: "platform",
         label: platform.name,
-        summary: "A legal tech platform I'm familiar with.",
+        summary: "A legal tech platform I've worked with.",
         links: out ? [out] : [],
         section: "platforms",
       },

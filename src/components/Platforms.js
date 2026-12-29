@@ -4,7 +4,7 @@ import { platforms, platformLink } from "../data/content";
 
 export default function Platforms() {
   return (
-    <Section id="platforms" title="Legal Tech Platforms" eyebrow="Familiar with" alt>
+    <Section id="platforms" title="Legal Tech Platforms" eyebrow="Worked with" alt>
       <ul className="chips chips--large">
         {platforms.map((platform) => {
           const link = platformLink(platform);

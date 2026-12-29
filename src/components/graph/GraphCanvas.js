@@ -97,9 +97,20 @@ export default function GraphCanvas({
     return () => svg.removeEventListener("wheel", onWheel);
   }, []);
 
-  // node dragging (mouse and pen; touch is tap-only so the page can still scroll)
+  // A finger that starts on a node drags it; anywhere else still scrolls the page.
+  useEffect(() => {
+    const svg = svgRef.current;
+    const hold = (e) => {
+      if (e.target.closest(".node") && e.cancelable) e.preventDefault();
+    };
+    svg.addEventListener("touchmove", hold, { passive: false });
+    return () => svg.removeEventListener("touchmove", hold);
+  }, []);
+
+  // node dragging (mouse, pen and touch)
   const onNodeDown = (e, node) => {
-    if (e.button !== 0 || e.pointerType === "touch") return;
+    if (e.button !== 0) return;
+    suppressClick.current = false;
     e.stopPropagation();
     drag.current = null;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -110,7 +121,7 @@ export default function GraphCanvas({
   const onNodeMove = (e) => {
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
-    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (e.pointerType === "touch" ? 8 : 4)) return;
     if (!d.moved && onInteract) onInteract(d.node.id); // dragging a node outside the filter clears it
     d.moved = true;
     const p = toGraph(e);
