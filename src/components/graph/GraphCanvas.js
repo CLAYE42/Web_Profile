@@ -13,6 +13,7 @@ export default function GraphCanvas({
   const svgRef = useRef(null);
   const viewRef = useRef(null);
   const view = useRef({ x: 0, y: 0, k: 1 });
+  const base = useRef({ x: 0, y: 0, k: 1 });
   const els = useRef({ nodes: new Map(), edges: new Map() });
   const live = useRef({ nodes, edges, active: new Set() });
   const drag = useRef(null);
@@ -65,7 +66,7 @@ export default function GraphCanvas({
 
   const zoomAt = (factor, cx, cy) => {
     const v = view.current;
-    const k = Math.min(2.5, Math.max(0.5, v.k * factor));
+    const k = Math.min(2.5, Math.max(Math.min(0.5, base.current.k * 0.7), v.k * factor));
     const f = k / v.k;
     v.x = cx - (cx - v.x) * f;
     v.y = cy - (cy - v.y) * f;
@@ -78,8 +79,13 @@ export default function GraphCanvas({
       const r = svgRef.current.getBoundingClientRect();
       zoomAt(factor, r.width / 2, r.height / 2);
     },
+    fit(k, cx, cy) {
+      base.current = { x: cx * (1 - k), y: cy * (1 - k), k };
+      view.current = { ...base.current };
+      applyView();
+    },
     reset() {
-      view.current = { x: 0, y: 0, k: 1 };
+      view.current = { ...base.current };
       applyView();
     },
   }));

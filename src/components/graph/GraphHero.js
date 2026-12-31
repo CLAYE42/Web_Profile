@@ -13,6 +13,7 @@ const PANEL_WIDTH = 400;
 
 export default function GraphHero() {
   const heroRef = useRef(null);
+  const fitted = useRef("");
   const canvasRef = useRef(null);
   const sim = useForceGraph(heroRef);
 
@@ -63,19 +64,61 @@ export default function GraphHero() {
     const bottom = wide ? 96 : 80; // phones: search bar. The details pop-up never resizes the graph.
     const right = wide ? (panelOpen ? PANEL_WIDTH + 40 : 48) : 60;
     const left = wide ? 76 : 16;
+    // Phones: lay the graph out on a canvas f times larger, then zoom out to match, so it uses the whole screen.
+    const f = wide ? 1 : Math.min(2.6, Math.max(1.3, Math.sqrt(nodes.length / 14)));
+    const cx = (left + size.width - right) / 2;
+    const cy = (top + size.height - bottom) / 2;
+    const dx = ((size.width - left - right) * (f - 1)) / 2;
+    const dy = ((size.height - top - bottom) * (f - 1)) / 2;
+    const key = `${f.toFixed(2)}|${size.width}|${size.height}|${listView}`;
+    if (canvasRef.current && fitted.current !== key) {
+      fitted.current = key;
+      canvasRef.current.fit(1 / f, cx, cy);
+    }
     sim.setLayout({
       width: size.width,
       height: size.height,
-      top, bottom, left, right,
+      spread: f,
+      top: top - dy, bottom: bottom - dy, left: left - dx, right: right - dx,
       cx: (left + size.width - right) / 2,
       cy: (top + size.height - bottom) / 2,
     });
-  }, [sim, size, wide, panelOpen]);
+  }, [sim, size, wide, panelOpen, nodes.length, listView]);
 
   useLayoutEffect(() => {
     sim.setData(nodes, edges);
     sim.reheat(0.6);
   }, [sim, nodes, edges]);
+
+  // close the filters on a tap anywhere outside the search area
+  useEffect(() => {
+    if (!filtersOpen) return undefined;
+    const onDown = (e) => {
+      if (e.target.closest(".graph-toolbar")) return;
+      setFiltersOpen(false);
+      if (document.activeElement) document.activeElement.blur();
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, [filtersOpen]);
+
+  // phones: lift the search bar above the on-screen keyboard and keep the graph in place
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = heroRef.current;
+    if (!typing || wide || !vv) return undefined;
+    const lift = () => {
+      el.style.setProperty("--kb", `${Math.max(0, window.innerHeight - vv.height)}px`);
+      window.scrollTo(0, 0);
+    };
+    lift();
+    vv.addEventListener("resize", lift);
+    return () => {
+      vv.removeEventListener("resize", lift);
+      el.style.removeProperty("--kb");
+    };
+  }, [typing, wide]);
 
   // drop the legend filter and the search, so nothing stays dimmed
   const clearFilters = useCallback(() => {
@@ -168,7 +211,10 @@ export default function GraphHero() {
   };
 
   const onSearchKey = (e) => {
-    if (e.key === "Enter" && matchIds && matchIds.size) select([...matchIds][0]);
+    if (e.key !== "Enter") return;
+    e.target.blur();
+    setFiltersOpen(false);
+    if (matchIds && matchIds.size) select([...matchIds][0]);
   };
 
   // highlight the neighbourhood of whatever is hovered or selected
@@ -192,7 +238,7 @@ export default function GraphHero() {
     <section
       id="home"
       ref={heroRef}
-      className={`hero-graph${panelOpen ? " has-panel" : ""}`}
+      className={`hero-graph${panelOpen ? " has-panel" : ""}${listView ? " is-list" : ""}`}
       aria-label="Knowledge graph of Erlend Clay"
       onKeyDown={(e) => { if (e.key === "Escape") { setSelectedId(null); clearFilters(); } }}
     >
@@ -222,7 +268,8 @@ export default function GraphHero() {
               value={query}
               placeholder="Search the graph"
               aria-label="Search the graph"
-              onFocus={() => setFiltersOpen(true)}
+              onFocus={() => { setFiltersOpen(true); setTyping(true); }}
+              onBlur={() => setTyping(false)}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onSearchKey}
             />
@@ -235,7 +282,7 @@ export default function GraphHero() {
               className="legend-chip"
               data-type={type}
               aria-pressed={filterType === type}
-              onClick={() => toggleType(type)}
+              onClick={() => { toggleType(type); setFiltersOpen(false); }}
             >
               <span className="legend-chip__dot" aria-hidden="true" />
               {TYPE_LABELS[type]}

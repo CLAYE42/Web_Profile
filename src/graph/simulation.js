@@ -84,12 +84,13 @@ export function createSimulation() {
 
   function tick() {
     alpha += (alphaTarget - alpha) * ALPHA_DECAY;
-    const s = scale();
+    const spread = layout.spread || 1;
+    const s = scale() * spread;
     const n = nodes.length;
 
     for (let i = 0; i < n; i += 1) {
       const a = nodes[i];
-      const g = a.type === "person" ? 0.1 : 0.014;
+      const g = a.type === "person" ? 0.1 : spread > 1 ? 0.02 : 0.014;
       a.vx += (layout.cx - a.x) * g * alpha;
       a.vy += (layout.cy - a.y) * g * alpha;
       const parent = isTopHub(a) ? null : byId.get(a.parent);
@@ -112,7 +113,7 @@ export function createSimulation() {
           dy = Math.random() - 0.5;
           d2 = dx * dx + dy * dy + 0.01;
         }
-        const f = (((a.charge + b.charge) / 2) * alpha) / d2;
+        const f = (((a.charge + b.charge) / 2) * alpha * (spread > 1 ? 0.3 : 1)) / d2;
         a.vx -= dx * f;
         a.vy -= dy * f;
         b.vx += dx * f;
@@ -230,8 +231,8 @@ export function createSimulation() {
     setPaused(value) { paused = value; if (!paused) start(); },
     dragStart(node) { dragging += 1; node.fx = node.x; node.fy = node.y; updateTarget(); this.reheat(0.3); },
     dragMove(node, x, y) {
-      node.fx = Math.min(layout.width - 10, Math.max(10, x));
-      node.fy = Math.min(layout.height - 10, Math.max(10, y));
+      node.fx = Math.min(layout.width - layout.right, Math.max(layout.left, x));
+      node.fy = Math.min(layout.height - layout.bottom, Math.max(layout.top, y));
       if (!opts.animate) { node.x = node.fx; node.y = node.fy; if (onTick) onTick(); } else start();
     },
     dragEnd(node) { dragging = Math.max(0, dragging - 1); node.fx = null; node.fy = null; updateTarget(); start(); },

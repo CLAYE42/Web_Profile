@@ -526,3 +526,12 @@ a { color: var(--accent); text-underline-offset: 3px; }
   .detail__hide { display: inline-flex; margin-bottom: 0.8rem; }
   .detail-peek { display: inline-flex; position: absolute; z-index: 5; left: 50%; bottom: 4rem; translate: -50% 0; white-space: nowrap; background: var(--surface); }
 }
+
+.t-lead > p:has(.btn) { margin: 1.25rem 0; }
+.detail > p:has(.btn) { margin: 1rem 0; }
+@media (max-width: 899px) {
+  .nav__links { top: calc(100% + 0.6rem); }
+  .graph-toolbar { bottom: calc(0.7rem + var(--kb, 0px)); }
+  .is-list .hero-caption, .is-list .graph-controls { display: none; }
+  .graph-list { padding-top: 1rem; }
+}
