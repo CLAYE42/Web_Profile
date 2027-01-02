@@ -3,7 +3,8 @@ import { FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
 import { links, profile } from "../data/content";
 
 const items = [
-  ["Home", "home"],
+  ["Graph", "home"],
+  ["Profile", "about"],
   ["Experience", "experience"],
   ["Projects", "projects"],
   ["Skills", "skills"],
@@ -14,8 +15,7 @@ const items = [
 // Name on the left, section links in the middle, social links on the right.
 export default function Nav({ active }) {
   const [open, setOpen] = useState(false);
-  // the intro tile counts as part of "Home"
-  const current = active === "about" ? "home" : active;
+  const current = active;
   return (
     <header className={`nav${open ? " is-open" : ""}`} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <nav className="container nav__inner" aria-label="Main">

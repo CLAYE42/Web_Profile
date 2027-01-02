@@ -68,8 +68,6 @@ export default function GraphHero() {
     const f = wide ? 1 : Math.min(2.6, Math.max(1.3, Math.sqrt(nodes.length / 14)));
     const cx = (left + size.width - right) / 2;
     const cy = (top + size.height - bottom) / 2;
-    const dx = ((size.width - left - right) * (f - 1)) / 2;
-    const dy = ((size.height - top - bottom) * (f - 1)) / 2;
     const key = `${f.toFixed(2)}|${size.width}|${size.height}|${listView}`;
     if (canvasRef.current && fitted.current !== key) {
       fitted.current = key;
@@ -79,7 +77,7 @@ export default function GraphHero() {
       width: size.width,
       height: size.height,
       spread: f,
-      top: top - dy, bottom: bottom - dy, left: left - dx, right: right - dx,
+      top, bottom, left, right,
       cx: (left + size.width - right) / 2,
       cy: (top + size.height - bottom) / 2,
     });
@@ -109,16 +107,42 @@ export default function GraphHero() {
     const el = heroRef.current;
     if (!typing || wide || !vv) return undefined;
     const lift = () => {
-      el.style.setProperty("--kb", `${Math.max(0, window.innerHeight - vv.height)}px`);
       window.scrollTo(0, 0);
+      el.style.setProperty("--kb", `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`);
     };
     lift();
+    // iOS can move the page after the keyboard has opened, so check again shortly after
+    const timers = [100, 400].map((ms) => window.setTimeout(lift, ms));
     vv.addEventListener("resize", lift);
+    vv.addEventListener("scroll", lift);
     return () => {
+      timers.forEach(window.clearTimeout);
       vv.removeEventListener("resize", lift);
+      vv.removeEventListener("scroll", lift);
       el.style.removeProperty("--kb");
     };
   }, [typing, wide]);
+
+  // Tapping a parent node opens or closes its children; a double tap also shows its details.
+  const lastTap = useRef({ id: null, at: 0 });
+  const tapNode = (id) => {
+    const node = id && graph.byId.get(id);
+    if (!node || !node.expandable) { select(id); return; }
+    const now = Date.now();
+    const double = lastTap.current.id === id && now - lastTap.current.at < 400;
+    lastTap.current = { id: double ? null : id, at: now };
+    setFiltersOpen(false);
+    leaveFilter(id);
+    reveal(id);
+    if (double) {
+      setExpanded((prev) => new Set([...prev, id]));
+      setOpenCount((c) => c + 1);
+      setSelectedId(id);
+    } else {
+      toggle(id);
+      setSelectedId(null);
+    }
+  };
 
   // drop the legend filter and the search, so nothing stays dimmed
   const clearFilters = useCallback(() => {
@@ -253,7 +277,7 @@ export default function GraphHero() {
           focusSet={focusSet}
           selectedId={selectedId}
           matchIds={matchIds}
-          onSelect={select}
+          onSelect={tapNode}
           onHover={setHoverId}
           onInteract={leaveFilter}
         />
@@ -268,7 +292,7 @@ export default function GraphHero() {
               value={query}
               placeholder="Search the graph"
               aria-label="Search the graph"
-              onFocus={() => { setFiltersOpen(true); setTyping(true); }}
+              onFocus={() => { setQuery(""); setFiltersOpen(true); setTyping(true); }}
               onBlur={() => setTyping(false)}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onSearchKey}
@@ -316,8 +340,8 @@ export default function GraphHero() {
           <p className="hero-caption__role">{profile.title} at {profile.employer}</p>
           <p className="hero-caption__location muted">{profile.location}</p>
           <p className="muted hero-caption__hint">
-            <span className="hint--mouse">Click a node to explore, drag to play with it.</span>
-            <span className="hint--touch">Tap a node to explore.</span>
+            <span className="hint--mouse">Click to expand, double click for details.</span>
+            <span className="hint--touch">Tap to expand, double tap for details.</span>
           </p>
         </div>
 

@@ -25,7 +25,14 @@ export default function useReveal(rootRef) {
     );
     tiles.forEach((tile) => observer.observe(tile));
 
+    // tiles added later (e.g. "Show more") need watching too, or they stay invisible
+    const added = new MutationObserver(() => {
+      root.querySelectorAll(".tile:not(.is-visible)").forEach((tile) => observer.observe(tile));
+    });
+    added.observe(root, { childList: true, subtree: true });
+
     return () => {
+      added.disconnect();
       observer.disconnect();
       root.classList.remove("fx-ready");
     };

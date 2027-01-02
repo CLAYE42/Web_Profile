@@ -9,7 +9,8 @@ test("renders the graph hero, the profile below and the nav", () => {
     expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
   });
   const nav = screen.getByRole("navigation", { name: "Main" });
-  expect(within(nav).getByRole("link", { name: "Home" })).toBeInTheDocument();
+  expect(within(nav).getByRole("link", { name: "Graph" })).toBeInTheDocument();
+  expect(within(nav).getByRole("link", { name: "Profile" })).toHaveAttribute("href", "#about");
   ["Erlend Clay", "Email", "LinkedIn", "GitHub"].forEach((name) =>
     expect(within(nav).getByRole("link", { name })).toBeInTheDocument()
   );
@@ -19,6 +20,8 @@ test("hubs expand to show their children and open a detail panel", () => {
   render(<App />);
   const before = document.querySelectorAll(".node").length;
   fireEvent.keyDown(screen.getByRole("button", { name: /^Skills, Group, collapsed/ }), { key: "Enter" });
+  expect(screen.queryByRole("complementary")).toBeNull();
+  fireEvent.keyDown(screen.getByRole("button", { name: /^Skills, Group/ }), { key: "Enter" });
   expect(document.querySelectorAll(".node").length).toBeGreaterThan(before);
   const panel = screen.getByRole("complementary");
   expect(within(panel).getByRole("heading", { level: 2, name: "Skills" })).toBeInTheDocument();

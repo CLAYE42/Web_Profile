@@ -535,3 +535,5 @@ a { color: var(--accent); text-underline-offset: 3px; }
   .is-list .hero-caption, .is-list .graph-controls { display: none; }
   .graph-list { padding-top: 1rem; }
 }
+
+.icon-btn--text:hover { transform: none; }

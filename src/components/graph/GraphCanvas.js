@@ -25,6 +25,7 @@ export default function GraphCanvas({
 
   const applyView = () => {
     const v = view.current;
+    sim.setZoom(v.k);
     if (viewRef.current) viewRef.current.setAttribute("transform", `translate(${v.x} ${v.y}) scale(${v.k})`);
   };
 
@@ -64,21 +65,24 @@ export default function GraphCanvas({
     return { x: (e.clientX - r.left - v.x) / v.k, y: (e.clientY - r.top - v.y) / v.k };
   };
 
-  const zoomAt = (factor, cx, cy) => {
+  // Zooming always brings the central node back to the middle of the usable screen.
+  const zoomAround = (factor) => {
     const v = view.current;
-    const k = Math.min(2.5, Math.max(Math.min(0.5, base.current.k * 0.7), v.k * factor));
-    const f = k / v.k;
-    v.x = cx - (cx - v.x) * f;
-    v.y = cy - (cy - v.y) * f;
+    const k = Math.min(2.5, Math.max(0.25, v.k * factor));
+    const me = graph.byId.get("me");
+    const b = base.current;
+    // the usable centre is the point that the base view leaves in place
+    const r = svgRef.current.getBoundingClientRect();
+    const cx = b.k < 1 ? b.x / (1 - b.k) : r.width / 2;
+    const cy = b.k < 1 ? b.y / (1 - b.k) : r.height / 2;
     v.k = k;
+    v.x = cx - num(me.x) * k;
+    v.y = cy - num(me.y) * k;
     applyView();
   };
 
   useImperativeHandle(ref, () => ({
-    zoomBy(factor) {
-      const r = svgRef.current.getBoundingClientRect();
-      zoomAt(factor, r.width / 2, r.height / 2);
-    },
+    zoomBy: zoomAround,
     fit(k, cx, cy) {
       base.current = { x: cx * (1 - k), y: cy * (1 - k), k };
       view.current = { ...base.current };
@@ -96,8 +100,7 @@ export default function GraphCanvas({
     const onWheel = (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
-      const r = svg.getBoundingClientRect();
-      zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+      zoomAround(e.deltaY < 0 ? 1.12 : 1 / 1.12);
     };
     svg.addEventListener("wheel", onWheel, { passive: false });
     return () => svg.removeEventListener("wheel", onWheel);

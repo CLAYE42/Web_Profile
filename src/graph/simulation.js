@@ -24,6 +24,15 @@ export function createSimulation() {
   let pointer = null;
   let dragging = 0;
   let onTick = null;
+  let zoom = 1; // below 1 when zoomed out, so the walls move out to the screen edges
+
+  const walls = () => {
+    const { cx, cy, width, height, left, right, top, bottom } = layout;
+    return {
+      x0: cx - (cx - left) / zoom, x1: cx + (width - right - cx) / zoom,
+      y0: cy - (cy - top) / zoom, y1: cy + (height - bottom - cy) / zoom,
+    };
+  };
 
   // top-level hubs sit on a ring around "me"; everything deeper starts next to its parent
   const isTopHub = (n) => n.type === "group" && n.parent === "me";
@@ -173,10 +182,11 @@ export function createSimulation() {
       a.vy *= 1 - VELOCITY_DECAY;
       a.x += a.vx;
       a.y += a.vy;
-      const minX = layout.left + a.r;
-      const maxX = layout.width - layout.right - a.r;
-      const minY = layout.top + a.r;
-      const maxY = layout.height - layout.bottom - a.r;
+      const w = walls();
+      const minX = w.x0 + a.r;
+      const maxX = w.x1 - a.r;
+      const minY = w.y0 + a.r;
+      const maxY = w.y1 - a.r;
       if (a.x < minX) { a.x = minX; a.vx = 0; } else if (a.x > maxX) { a.x = Math.max(minX, maxX); a.vx = 0; }
       if (a.y < minY) { a.y = minY; a.vy = 0; } else if (a.y > maxY) { a.y = Math.max(minY, maxY); a.vy = 0; }
     }
@@ -227,12 +237,19 @@ export function createSimulation() {
       alpha = Math.max(alpha, a);
       start();
     },
+    setZoom(k) {
+      const next = Math.min(1, k);
+      if (next === zoom) return;
+      zoom = next;
+      this.reheat(0.4);
+    },
     setPointer(x, y) { pointer = x == null ? null : { x, y }; updateTarget(); if (pointer) { alpha = Math.max(alpha, 0.05); start(); } },
     setPaused(value) { paused = value; if (!paused) start(); },
     dragStart(node) { dragging += 1; node.fx = node.x; node.fy = node.y; updateTarget(); this.reheat(0.3); },
     dragMove(node, x, y) {
-      node.fx = Math.min(layout.width - layout.right, Math.max(layout.left, x));
-      node.fy = Math.min(layout.height - layout.bottom, Math.max(layout.top, y));
+      const w = walls();
+      node.fx = Math.min(w.x1, Math.max(w.x0, x));
+      node.fy = Math.min(w.y1, Math.max(w.y0, y));
       if (!opts.animate) { node.x = node.fx; node.y = node.fy; if (onTick) onTick(); } else start();
     },
     dragEnd(node) { dragging = Math.max(0, dragging - 1); node.fx = null; node.fy = null; updateTarget(); start(); },
